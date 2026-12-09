@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulation Demo · Radiopharmaceutical Batch Demand</title>
+<style>
+  :root{
+    --bg:#f3f6fa; --card:#ffffff;
+    --line:#e2e8f1; --line-strong:#cfd9e6;
+    --ink:#152436; --muted:#5f7085; --faint:#8b99ab;
+    --primary:#17539e; --primary-ink:#0f3c74; --primary-soft:#eaf2fb;
+    --ok:#0c7a55; --ok-soft:#f0f9f4; --ok-line:#bfe0d0;
+    --warn:#8f6400; --warn-soft:#fdf6e4;
+    --err:#b3261e; --err-soft:#fdecea; --err-line:#f1b8b4;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(21,36,54,.05), 0 12px 32px -16px rgba(21,36,54,.14);
+  }
+  *{box-sizing:border-box}
+  body::before{content:''; display:block; height:4px;
+    background:linear-gradient(90deg,#17539e 0%,#2e7d5b 100%);}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;
+    font-size:15px; line-height:1.6;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:0 22px 56px}
+
+  /* ===== 页头与三张等宽全局参数卡（与 index.html 一致） ===== */
+  header.site{padding:26px 0 0}
+  .brand-row{display:flex; justify-content:space-between; align-items:center; gap:10px 16px; flex-wrap:wrap}
+  .brand h1{margin:0; font-size:25px; font-weight:800; letter-spacing:.3px}
+  .brand-sub{margin:2px 0 0; font-size:13px; color:var(--muted)}
+  .head-tools{display:flex; align-items:center; gap:10px; flex:none}
+  .nav-pill{
+    display:inline-flex; align-items:center; gap:6px; padding:7px 14px;
+    border-radius:10px; font-size:13px; font-weight:600; text-decoration:none;
+    color:var(--primary); background:var(--primary-soft); border:1px solid #c7daf2;
+    transition:all .15s; white-space:nowrap;
+  }
+  .nav-pill:hover{background:#dbe9f9; color:var(--primary-ink); border-color:#a8c6ec}
+  .nav-pill svg{width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .gh-link{display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px;
+    border-radius:10px; color:var(--faint); background:#e4eaf3; flex:none; transition:all .15s}
+  .gh-link:hover{color:var(--ink); background:#d8e1ee}
+  .gh-link svg{width:19px; height:19px; fill:currentColor}
+
+  .settings{display:flex; gap:14px; flex-wrap:wrap; margin-top:16px}
+  .setting{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:14px 18px; flex:1 1 0; min-width:280px;
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .setting>label{font-size:12px; font-weight:700; color:var(--muted); letter-spacing:.6px; text-transform:uppercase}
+  .lbl-in{font-size:12.5px; font-weight:700; color:var(--muted); white-space:nowrap}
+  .ctrl{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .ctrl.tight{gap:8px}
+  .ctrl .unit{color:var(--faint); font-size:13.5px}
+  #set-isotope{width:108px}
+  #set-unit{width:76px}
+  #hl-inline{font-size:12.5px; font-weight:600; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums}
+  .eps-grp{display:inline-flex; align-items:center; gap:5px; margin-left:10px; white-space:nowrap}
+  .eps-grp input{width:88px; padding:6px 8px; font-size:14px}
+  .eps-grp .unit{color:var(--faint); font-size:13.5px}
+  .fb-line{font-size:14px; font-weight:600; min-height:37px; display:flex; align-items:center}
+  .fb-line input{width:88px; padding:5px 9px; font-size:14px}
+  .fb-eg-line{font-size:12.5px; color:var(--muted); min-height:37px; padding-top:8px}
+  .fb-eg-line b{color:var(--ok); font-variant-numeric:tabular-nums}
+  .cov-note{font-size:12.5px; color:var(--muted); min-height:37px; display:flex; align-items:center; font-variant-numeric:tabular-nums}
+  @media (max-width:1129px){
+    .settings{display:grid; grid-template-columns:1fr 1fr}
+    .setting-cov{grid-column:1 / -1}
+  }
+  @media (max-width:699px){
+    .settings{grid-template-columns:1fr}
+    .setting-cov{grid-column:auto}
+  }
+
+  /* ===== 通用卡片与表单元素 ===== */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:20px; margin-top:16px}
+  .card-title-row{display:flex; align-items:baseline; justify-content:space-between; gap:8px 14px; flex-wrap:wrap; margin-bottom:12px}
+  .card-title-row h2{margin:0; font-size:13px; color:var(--faint); font-weight:700; letter-spacing:2px; text-transform:uppercase}
+  .card-title-row .sub{font-size:14px; font-weight:600; color:var(--muted)}
+
+  select,input[type=text],input[type=number]{
+    border:1px solid var(--line-strong); border-radius:10px; padding:6px 10px;
+    font-size:14px; font-family:inherit; color:var(--ink); background:#fff;
+    font-variant-numeric:tabular-nums;
+  }
+  select{cursor:pointer}
+  select:focus,input:focus{outline:none; border-color:var(--primary);
+    box-shadow:0 0 0 3px rgba(23,83,158,.14)}
+  .seg{display:inline-flex; gap:3px; background:#e5ebf3; padding:3px; border-radius:10px; flex-wrap:wrap; align-items:center}
+  .seg button{border:none; background:transparent; padding:4px 12px; border-radius:8px; cursor:pointer;
+    font-family:inherit; font-size:13.5px; color:var(--muted); white-space:nowrap; transition:all .15s}
+  .seg button.active{background:#fff; color:var(--primary); font-weight:700;
+    box-shadow:0 1px 3px rgba(21,36,54,.18)}
+  .cov-custom{display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:8px;
+    font-size:13.5px; color:var(--faint); cursor:pointer; white-space:nowrap; transition:all .15s}
+  .cov-custom:not(.active){background:transparent; color:var(--faint); opacity:.78}
+  .cov-custom.active{background:#fff; color:var(--primary); font-weight:700; opacity:1;
+    box-shadow:0 1px 3px rgba(21,36,54,.18)}
+  .seg .cov-custom input[type=number]{width:62px; height:27px; padding:2px 4px 2px 6px; font-size:13.5px; font-weight:600;
+    text-align:right; border:1px solid transparent; border-radius:6px;
+    background:#dbe2ec; color:var(--faint); transition:all .15s}
+  .cov-custom.active input[type=number]{background:#fff; color:var(--primary); border-color:var(--line-strong)}
+
+  .btn{
+    border:1px solid var(--primary); background:var(--primary); color:#fff; border-radius:10px;
+    padding:7px 16px; font-size:13.5px; font-weight:600; cursor:pointer; font-family:inherit;
+    transition:background .15s; white-space:nowrap;
+  }
+  .btn:hover{background:#12467f}
+  .btn.ghost{background:#fff; color:var(--primary)}
+  .btn.ghost:hover{background:var(--primary-soft)}
+  .btn.tiny{padding:5px 11px; font-size:12px; border-radius:8px}
+
+  /* ===== 板块 1：批次参数设定与随动分布图（控件与图同框，调节即见） ===== */
+  .setup-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:stretch}
+  @media (max-width:920px){ .setup-grid{grid-template-columns:1fr} }
+  .setup-box{
+    border:1px solid var(--line); border-radius:14px; background:#fbfcfe; padding:14px 16px;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .setup-ctrl{
+    display:flex; align-items:center; justify-content:space-between; gap:10px 14px; flex-wrap:wrap;
+    padding-bottom:10px; border-bottom:1px solid var(--line); min-height:48px;
+  }
+  .ctrl-item{display:inline-flex; align-items:center; gap:6px; font-size:13.5px; font-weight:600; color:var(--ink)}
+  .ctrl-item input[type=number]{width:74px; padding:5px 8px; text-align:right}
+  .ctrl-item .unit{color:var(--muted); font-weight:400; font-size:13px}
+  .beta-ctrl{display:flex; align-items:center; gap:10px; flex-wrap:wrap; width:100%; justify-content:space-between}
+  .beta-slider-wrap{display:flex; align-items:center; gap:8px; flex:1; min-width:200px}
+  .beta-slider-wrap input[type=range]{flex:1; accent-color:var(--primary); cursor:pointer}
+  .beta-val{font-size:13.5px; font-weight:700; color:var(--primary); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .dist-chart svg{width:100%; height:auto; display:block}
+  .dist-foot{font-size:12px; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; font-variant-numeric:tabular-nums}
+
+  /* ===== 板块 2：装药前设定（左栏加宽至 1fr，右栏权衡图 1.05fr 保持协调长宽比） ===== */
+  .decision-grid{display:grid; grid-template-columns:1fr 1.05fr; gap:16px; margin-bottom:14px; align-items:stretch}
+  @media (max-width:1000px){ .decision-grid{grid-template-columns:1fr} }
+  .decision-card{
+    border-radius:14px; padding:18px 20px;
+    background:linear-gradient(135deg,#f2faf5,#e9f6ef);
+    border:1px solid var(--ok-line); border-left:4px solid var(--ok);
+    display:flex; flex-direction:column; justify-content:space-between; gap:14px;
+  }
+  .dc-head{display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap}
+  .dc-title{font-size:13.5px; font-weight:700; color:var(--muted)}
+  .dc-fields{display:grid; grid-template-columns:1.25fr 1fr; gap:12px}
+  @media (max-width:560px){ .dc-fields{grid-template-columns:1fr} }
+  .load-input-grp,.eta-input-grp{
+    display:flex; flex-direction:column; gap:6px;
+    background:rgba(255,255,255,.88); border:1px solid rgba(12,122,85,.18);
+    border-radius:12px; padding:12px 14px;
+  }
+  .load-input-grp label,.eta-input-grp label{font-size:12.5px; font-weight:700; color:var(--muted)}
+  .load-input-right,.eta-input-right{display:flex; align-items:center; gap:7px}
+  /* 自适应宽度的装药量输入框，确保 2050.40 等长数字与右侧微调箭头完整显示 */
+  .load-input-grp input[type=number]{
+    width:100%; min-width:130px; padding:6px 10px; font-size:22px; font-weight:800; color:var(--ok);
+    border:1.5px solid var(--ok-line); border-radius:10px; text-align:right; background:#fff;
+  }
+  .load-unit{font-size:14.5px; font-weight:700; color:var(--muted)}
+  .eta-input-grp input[type=number]{
+    width:100%; padding:6px 10px; font-size:22px; font-weight:800; color:var(--primary);
+    border:1.5px solid var(--line-strong); border-radius:10px; text-align:right; background:#fff;
+  }
+  .dc-btn-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .dc-btn-row .btn{flex:1 1 auto; text-align:center; padding:7px 12px}
+  .dc-summary{
+    padding:11px 14px; border-radius:11px; background:rgba(255,255,255,.84);
+    border:1px solid rgba(12,122,85,.18); font-size:12.5px; color:var(--muted);
+    display:flex; flex-direction:column; gap:5px; font-variant-numeric:tabular-nums;
+  }
+  .dc-summary-row{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px 10px}
+  .dc-summary b{color:var(--ink)}
+  .dc-summary .tag-cur{display:inline-block; padding:1px 8px; border-radius:6px; font-weight:700; font-size:11.5px; background:#152436; color:#fff}
+  .dc-summary .tag-def{display:inline-block; padding:1px 8px; border-radius:6px; font-weight:700; font-size:11.5px; background:#e3f1ea; color:var(--ok)}
+
+  .tf-mini-box{
+    border:1px solid var(--line); border-radius:14px; background:#fbfcfe; padding:12px 16px;
+    display:flex; flex-direction:column; justify-content:space-between; min-width:0;
+  }
+  .tf-mini-head{display:flex; justify-content:space-between; align-items:baseline; gap:6px; margin-bottom:4px; flex-wrap:wrap}
+  .tf-mini-head span{font-size:12.5px; font-weight:700; color:var(--muted)}
+  .tf-mini-head em{font-style:normal; font-size:11.5px; color:var(--primary); font-weight:600}
+  .tf-mini-box svg{width:100%; height:auto; display:block; cursor:pointer}
+  .tf-mini-foot{font-size:12px; color:var(--muted); margin-top:6px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; font-variant-numeric:tabular-nums}
+
+  .sim-btns{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 12px}
+  .scrubber{
+    flex:1 1 180px; display:flex; align-items:center; gap:8px;
+    background:#eef2f8; padding:4px 11px; border-radius:10px;
+  }
+  .scrubber input[type=range]{flex:1; accent-color:var(--primary); cursor:pointer}
+  .scrubber span{font-size:12.5px; font-weight:700; color:var(--primary); font-variant-numeric:tabular-nums; white-space:nowrap}
+
+  .sim-top{display:grid; grid-template-columns:344px minmax(0,1fr); gap:14px; align-items:stretch}
+  .sim-box{border:1px solid var(--line); border-radius:12px; background:#fbfcfe; padding:10px 12px; min-width:0}
+  .sim-box h3{margin:0 0 6px; font-size:12px; font-weight:700; color:var(--faint); letter-spacing:1.5px; text-transform:uppercase}
+  .sim-box svg{width:100%; height:auto; display:block}
+  .sim-gantt{overflow:auto; max-height:600px}
+  .sim-gantt svg{min-width:560px}
+  .sim-legend{display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--muted); margin:6px 2px 0}
+  .sw{display:inline-block; width:10px; height:10px; margin-right:5px; vertical-align:-1px}
+  .sw-early,.sw-ontime,.sw-late,.sw-overdue,.sw-short{border-radius:50%}
+  .sw-early{background:#1e9e5a}
+  .sw-ontime{background:#8fa3bd}
+  .sw-late{background:#d9821b}
+  .sw-overdue{background:#facc15; border:1.5px solid #d97706}
+  .sw-short{background:#fdecea; border:1.8px solid #c62828}
+  .sw-plan{width:0; height:0; border-left:5px solid transparent; border-right:5px solid transparent;
+    border-top:7px solid #93a7c0; border-radius:0; vertical-align:0}
+  .sw-ghost{border:1.5px dashed #9db0c6; background:#eef2f8; border-radius:3px}
+  .sw-bar{background:#17539e; border-radius:3px}
+  .sim-stats{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin:14px 0 0}
+  .sim-stat{border:1px solid var(--line); border-radius:12px; padding:10px 14px; background:#fbfcfe}
+  .sim-stat .k{font-size:12px; color:var(--muted)}
+  .sim-stat .v{font-size:18px; font-weight:800; color:var(--primary); font-variant-numeric:tabular-nums}
+  .sim-stat .v.late{color:#c26a0c}
+  .sim-stat .v.early{color:var(--ok)}
+  .sim-stat .v.short{color:var(--err)}
+
+  /* ===== 演示结束后才出现的总结卡片（包含实际执行需求、最终覆盖结果及不同参数结局对比） ===== */
+  .outcome-card{
+    margin-top:14px; border-radius:14px; padding:14px 18px;
+    border:1px solid var(--ok-line); border-left:4px solid var(--ok);
+    background:linear-gradient(135deg,#f4fbf7,#edf7f1);
+    font-size:13.5px; color:var(--ink); font-variant-numeric:tabular-nums;
+  }
+  .outcome-card.short{
+    border-color:var(--err-line); border-left-color:var(--err);
+    background:linear-gradient(135deg,#fdf3f2,#fae8e6);
+  }
+  .oc-head{display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px}
+  .oc-title{font-size:14px; font-weight:800; color:var(--ink); display:flex; align-items:center; gap:8px}
+  .oc-badge{font-size:12px; font-weight:700; padding:2px 10px; border-radius:99px; background:#d7f0e2; color:var(--ok)}
+  .outcome-card.short .oc-badge{background:#f8d4d1; color:var(--err)}
+  .oc-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px}
+  .oc-box{background:rgba(255,255,255,.85); border:1px solid rgba(21,36,54,.08); border-radius:10px; padding:9px 12px}
+  .oc-box .ok-lbl{font-size:11.5px; color:var(--muted)}
+  .oc-box .ok-val{font-size:15.5px; font-weight:800; color:var(--ink); margin-top:2px}
+  .oc-box .ok-cal{font-size:11.5px; font-weight:600; color:var(--primary); margin-top:2px}
+  .outcome-card.short .oc-box .ok-cal{color:var(--err)}
+  .oc-box .ok-sub{font-size:11.5px; color:var(--muted); margin-top:2px}
+
+  @media (max-width:1000px){
+    .sim-top{grid-template-columns:1fr}
+    .sim-scene svg{max-width:420px; margin:0 auto}
+  }
+
+  footer.site-foot{margin-top:28px; padding-top:14px; border-top:1px solid var(--line);
+    font-size:12px; color:var(--faint); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="site">
+  <div class="brand-row">
+    <div class="brand">
+      <h1>Radiopharmaceutical Batch Simulation Demo</h1>
+      <p class="brand-sub">Interactive plan-versus-execution workflow for a single loading batch</p>
+    </div>
+    <div class="head-tools">
+      <a class="nav-pill" href="calculator.html">
+        <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        <span>Batch Demand Calculator</span>
+      </a>
+      <a class="gh-link" href="https://github.com/ByZiXia/RadPharm-Prod-Model" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub · RadPharm-Prod-Model">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- 三张等宽等高参数卡 -->
+  <div class="settings">
+    <div class="setting setting-compact">
+      <label>Global settings</label>
+      <div class="ctrl">
+        <label class="lbl-in" for="set-isotope">Nuclide</label>
+        <select id="set-isotope"></select>
+        <span id="hl-inline"></span>
+      </div>
+      <div class="ctrl tight">
+        <label class="lbl-in" for="set-unit">Unit</label>
+        <select id="set-unit"></select>
+        <span class="eps-grp">
+          <label class="lbl-in" for="set-eps" title="Mean batch QC loss added to the planned recommendation">QC loss</label>
+          <input type="number" id="set-eps" step="0.01" min="0" value="2.85">
+          <span class="unit u-act">mCi</span>
+        </span>
+      </div>
+    </div>
+    <div class="setting setting-main">
+      <label for="set-coeff">Activity per patient</label>
+      <div class="fb-line"><span>= body weight (kg) × </span><input type="number" id="set-coeff" step="0.01" min="0.01" value="0.11"><span class="unit u-coeff"> mCi/kg</span></div>
+      <div class="fb-eg-line"><span>Example: 70 kg × </span><b id="fb-coeff">0.11</b><span> = </span><b id="fb-eg">7.70</b><span> </span><span class="u-act">mCi</span></div>
+    </div>
+    <div class="setting setting-cov">
+      <label>Simulation coverage target</label>
+      <div class="seg" id="cov-seg">
+        <button type="button" data-cov="99" class="active">99%</button>
+        <button type="button" data-cov="95">95%</button>
+        <label class="cov-custom" id="cov-custom">
+          <span>Custom</span>
+          <input type="number" id="cov-p" step="0.1" min="50" max="100" value="97" inputmode="decimal" aria-label="coverage target %"><span>%</span>
+        </label>
+      </div>
+      <div class="cov-note" id="cov-note-txt">Recommended η = 1.66 (reaches 99% coverage across 5,000 simulated batches)</div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 板块 1：批次排程与抽样分布（控件与随动分布图同框，调节即时可见） ===== -->
+<section class="card">
+  <div class="card-title-row">
+    <h2>1 · Batch Parameters &amp; Sampling Distributions</h2>
+    <span class="sub">Patient weights by sex &amp; arrival time deviation distribution</span>
+  </div>
+  <div class="setup-grid">
+    <!-- 左框：人数 N、自定义计划等间隔时间 + 性别体重分布图 -->
+    <div class="setup-box">
+      <div class="setup-ctrl">
+        <div class="ctrl-item">
+          <label for="sim-N">Patients N</label>
+          <input type="number" id="sim-N" step="1" min="6" max="40" value="25">
+        </div>
+        <div class="ctrl-item">
+          <label for="sim-tau">Planned interval</label>
+          <input type="number" id="sim-tau" step="0.5" min="2" max="60" value="12.0">
+          <span class="unit">min</span>
+        </div>
+        <button type="button" class="btn tiny ghost" id="sim-redraw" title="Draw a new random N (21–40) and resample patient weights, service durations, and arrivals">Resample</button>
+      </div>
+      <div class="dist-chart" id="chart-weight"></div>
+      <div class="dist-foot" id="foot-weight"></div>
+    </div>
+
+    <!-- 右框：到达准点参数 β 滑块 + 紧邻其下的迟到/早到分布图 -->
+    <div class="setup-box">
+      <div class="setup-ctrl">
+        <div class="beta-ctrl">
+          <label for="sim-beta" style="font-size:13.5px;font-weight:600">Arrival punctuality β</label>
+          <div class="beta-slider-wrap">
+            <input type="range" id="sim-beta" step="0.5" min="3.0" max="8.0" value="5.0">
+            <span class="beta-val" id="sim-beta-val">β = 5.0 · late 35.1%</span>
+          </div>
+        </div>
+      </div>
+      <div class="dist-chart" id="chart-arrival"></div>
+      <div class="dist-foot" id="foot-arrival"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 板块 2：单批次装药前设定与执行动态推演 ===== -->
+<section class="card" id="sim-card">
+  <div class="card-title-row">
+    <h2>2 · Plan and Execution of One Batch</h2>
+    <span class="sub" id="sim-sub-info"></span>
+  </div>
+
+  <!-- 装药前设定（左：仅展示装药前已知的计划推荐装药量与安全系数；右：5,000 批权衡图） -->
+  <div class="decision-grid">
+    <div class="decision-card">
+      <div class="dc-head">
+        <span class="dc-title">Pre-Loading Activity Setup (at 07:30)</span>
+      </div>
+      <div class="dc-fields">
+        <div class="load-input-grp">
+          <label for="in-load">Loaded activity</label>
+          <span class="load-input-right">
+            <input type="number" id="in-load" step="0.5" min="0" value="400" aria-label="Loaded activity">
+            <span class="load-unit u-act">mCi</span>
+          </span>
+        </div>
+        <div class="eta-input-grp">
+          <label for="in-eta">Safety factor η</label>
+          <span class="eta-input-right">
+            <input type="number" id="in-eta" step="0.01" min="0.50" max="2.50" value="1.66">
+          </span>
+        </div>
+      </div>
+      <div class="dc-btn-row">
+        <button type="button" class="btn tiny ghost" id="btn-set-rec">Use recommended η (1.66)</button>
+        <button type="button" class="btn tiny ghost" id="btn-set-plan">Use on-time plan without margin (η = 1.00)</button>
+      </div>
+      <div class="dc-summary" id="dc-summary"></div>
+    </div>
+
+    <div class="tf-mini-box">
+      <div class="tf-mini-head">
+        <span id="tf-mini-title">Safety Factor Trade-off Curve (5,000 simulated batches · β = 5.0)</span>
+        <em>Click curve to set η</em>
+      </div>
+      <div id="chart-des-tf"></div>
+      <div class="tf-mini-foot" id="tf-mini-foot"></div>
+    </div>
+  </div>
+
+  <!-- 播放控制条（直接紧贴下方的现场与甘特图） -->
+  <div class="sim-btns" id="sim-btns">
+    <button type="button" class="btn" id="sim-play">Play</button>
+    <button type="button" class="btn ghost" id="sim-step">Next event</button>
+    <button type="button" class="btn ghost" id="sim-skip">Skip to end</button>
+    <button type="button" class="btn ghost" id="sim-reset">Reset</button>
+    <div class="scrubber">
+      <input type="range" id="sim-scrub" min="0" max="300" step="0.5" value="0" aria-label="Simulation timeline">
+      <span id="sim-scrub-lbl">07:30 (+0 min)</span>
+    </div>
+    <span class="lbl-in">Speed</span>
+    <div class="seg" id="sim-speed">
+      <button type="button" data-speed="1" class="active">1×</button>
+      <button type="button" data-speed="2">2×</button>
+      <button type="button" data-speed="4">4×</button>
+    </div>
+  </div>
+
+  <div class="sim-top">
+    <div class="sim-box sim-scene">
+      <h3>Scene</h3>
+      <div id="sim-scene"></div>
+    </div>
+    <div class="sim-box sim-gantt-box">
+      <h3>Patient by patient: plan vs actual</h3>
+      <div class="sim-gantt" id="sim-gantt"></div>
+      <div class="sim-legend" id="sim-legend"></div>
+    </div>
+  </div>
+
+  <div class="sim-stats" id="sim-stats"></div>
+
+  <!-- 仅在演示结束（Batch finished）后才展示的最终执行需求与覆盖结果卡片 -->
+  <div class="outcome-card" id="outcome-card" style="display:none"></div>
+</section>
+
+<footer class="site-foot">
+  <span>This simulation demo is for educational and workflow illustration purposes only.</span>
+  <a href="calculator.html" style="color:var(--primary);text-decoration:none;font-weight:600">← Return to Batch Demand Calculator</a>
+</footer>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* >>>WEB_DATA */
+/* 由 build_web_data.py 生成，勿手改；重新校准后重跑该脚本 */
+var WD = {"coef":4.07,"qbar":269.29,"eps0":105.38,"half":109.77,"eta":[1.0,1.01,1.02,1.03,1.04,1.05,1.06,1.07,1.08,1.09,1.1,1.11,1.12,1.13,1.14,1.15,1.16,1.17,1.18,1.19,1.2,1.21,1.22,1.23,1.24,1.25,1.26,1.27,1.28,1.29,1.3,1.31,1.32,1.33,1.34,1.35,1.36,1.37,1.38,1.39,1.4,1.41,1.42,1.43,1.44,1.45,1.46,1.47,1.48,1.49,1.5,1.51,1.52,1.53,1.54,1.55,1.56,1.57,1.58,1.59,1.6,1.61,1.62,1.63,1.64,1.65,1.66,1.67,1.68,1.69,1.7,1.71,1.72,1.73,1.74,1.75,1.76,1.77,1.78,1.79,1.8,1.81,1.82,1.83,1.84,1.85,1.86,1.87,1.88,1.89,1.9,1.91,1.92,1.93,1.94,1.95,1.96,1.97,1.98,1.99,2.0],"sim":{"tau":11.9569,"pMale":0.5659,"nMale":2862,"nFemale":2195,"meanMale":71.3,"meanFemale":61.0,"medMale":70.0,"medFemale":60.0,"wBins":[30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115],"wHistM":[0.0,0.03,0.45,1.36,4.44,8.14,15.27,15.9,16.77,13.1,11.25,5.73,3.77,1.22,1.15,0.45,0.94],"wHistF":[0.05,0.68,3.14,7.65,14.53,18.18,22.14,13.94,9.7,4.92,2.87,0.91,0.55,0.23,0.23,0.14,0.14],"nPool":[21,23,24,26,27,28,28,28,29,29,30,30,30,30,30,30,31,31,32,33,34,35,35,36,36,36,36,39,40],"tauPool":[5.88,6.38,7.07,7.42,7.63,7.72,7.97,8.0,8.02,8.17,8.18,8.22,8.27,8.27,8.3,8.32,8.33,8.33,8.37,8.42,8.43,8.45,8.45,8.47,8.53,8.58,8.62,8.62,8.62,8.63,8.63,8.63,8.65,8.65,8.65,8.65,8.67,8.67,8.67,8.67,8.68,8.7,8.7,8.7,8.7,8.73,8.73,8.73,8.73,8.75,8.75,8.75,8.78,8.78,8.78,8.78,8.78,8.8,8.8,8.82,8.82,8.83,8.83,8.83,8.83,8.85,8.85,8.85,8.87,8.87,8.87,8.88,8.88,8.88,8.88,8.88,8.88,8.9,8.9,8.9,8.9,8.92,8.92,8.93,8.93,8.95,8.95,8.98,9.0,9.0,9.0,9.0,9.02,9.02,9.03,9.03,9.03,9.03,9.05,9.05,9.05,9.05,9.05,9.05,9.07,9.07,9.08,9.08,9.1,9.1,9.12,9.12,9.13,9.13,9.13,9.13,9.13,9.15,9.15,9.17,9.17,9.18,9.2,9.22,9.22,9.23,9.23,9.23,9.23,9.23,9.25,9.25,9.25,9.25,9.25,9.27,9.27,9.28,9.28,9.3,9.3,9.32,9.32,9.32,9.35,9.37,9.37,9.37,9.38,9.38,9.38,9.4,9.42,9.42,9.42,9.42,9.42,9.43,9.45,9.47,9.47,9.47,9.47,9.47,9.48,9.48,9.48,9.48,9.48,9.5,9.5,9.52,9.52,9.53,9.53,9.57,9.57,9.58,9.6,9.6,9.6,9.6,9.62,9.63,9.65,9.65,9.67,9.68,9.68,9.7,9.7,9.7,9.72,9.72,9.73,9.75,9.75,9.75,9.75,9.77,9.77,9.8,9.8,9.8,9.82,9.82,9.82,9.83,9.83,9.85,9.85,9.88,9.9,9.9,9.92,9.92,9.93,9.93,9.95,9.95,9.95,9.97,9.97,9.97,10.0,10.0,10.02,10.03,10.05,10.05,10.07,10.07,10.07,10.12,10.12,10.13,10.15,10.18,10.2,10.2,10.22,10.22,10.22,10.23,10.25,10.25,10.27,10.27,10.3,10.33,10.37,10.42,10.43,10.47,10.48,10.48,10.52,10.53,10.55,10.55,10.62,10.62,10.65,10.67,10.68,10.7,10.72,10.72,10.75,10.77,10.85,10.87,10.87,10.92,10.92,10.95,10.95,10.97,11.0,11.02,11.03,11.05,11.08,11.18,11.18,11.2,11.3,11.33,11.33,11.35,11.35,11.4,11.42,11.43,11.48,11.5,11.52,11.52,11.57,11.65,11.67,11.68,11.8,11.8,11.82,11.82,12.07,12.1,12.15,12.23,12.23,12.42,12.53,12.7,12.82,13.0,13.03,13.05,13.15,13.25,13.53,13.6,13.72,14.15,14.33,14.4,14.53,14.55,14.77,15.0,15.05,15.33,15.35,15.7,15.98,16.12,16.18,16.23,16.28,16.28,16.57,16.83,16.97,16.98,17.0,17.07,17.18,17.58,18.07,18.12,18.15,18.2,18.32,18.42,18.42,18.6,18.6,18.62,18.73,19.08,19.08,19.2,19.22,19.28,19.3,19.32,19.35,19.37,19.52,19.7,19.75,19.95,19.98,20.03,20.33,21.32,22.27,22.73,23.12,23.82,24.22,24.62,24.68,24.85,24.9,25.58,25.9,26.55,26.8,27.45,27.48,27.88,29.58,30.83,34.4,34.68,37.42,42.25,44.53,56.73],"biasPool":[-14.72,-12.55,-12.43,-12.16,-11.65,-11.54,-10.0,-9.86,-9.83,-9.82,-9.02,-8.97,-8.83,-8.41,-8.14,-8.02,-8.02,-7.23,-7.03,-6.85,-6.72,-6.69,-6.5,-6.5,-6.34,-6.1,-5.83,-5.83,-5.82,-5.52,-5.48,-5.32,-5.17,-5.1,-4.86,-4.84,-4.81,-4.56,-4.27,-4.1,-3.82,-3.68,-3.67,-3.66,-3.29,-3.12,-2.94,-2.87,-2.85,-2.71,-2.55,-2.47,-2.38,-2.28,-2.24,-2.16,-2.1,-2.06,-1.88,-1.82,-1.82,-1.8,-1.77,-1.75,-1.73,-1.72,-1.72,-1.71,-1.71,-1.7,-1.68,-1.67,-1.65,-1.65,-1.62,-1.57,-1.54,-1.54,-1.52,-1.48,-1.47,-1.46,-1.45,-1.45,-1.44,-1.42,-1.42,-1.39,-1.38,-1.38,-1.37,-1.32,-1.28,-1.28,-1.26,-1.23,-1.23,-1.21,-1.2,-1.19,-1.18,-1.14,-1.14,-1.14,-1.11,-1.03,-0.99,-0.99,-0.99,-0.98,-0.97,-0.94,-0.91,-0.9,-0.89,-0.88,-0.88,-0.87,-0.84,-0.84,-0.84,-0.83,-0.83,-0.82,-0.82,-0.81,-0.8,-0.78,-0.78,-0.76,-0.71,-0.68,-0.68,-0.67,-0.66,-0.65,-0.61,-0.61,-0.61,-0.61,-0.6,-0.6,-0.59,-0.57,-0.55,-0.55,-0.54,-0.54,-0.53,-0.53,-0.53,-0.52,-0.52,-0.49,-0.47,-0.47,-0.47,-0.46,-0.44,-0.44,-0.43,-0.43,-0.43,-0.42,-0.39,-0.39,-0.39,-0.38,-0.37,-0.37,-0.36,-0.36,-0.36,-0.35,-0.35,-0.34,-0.34,-0.33,-0.33,-0.33,-0.31,-0.31,-0.31,-0.3,-0.3,-0.3,-0.29,-0.29,-0.29,-0.28,-0.28,-0.26,-0.26,-0.25,-0.25,-0.24,-0.23,-0.22,-0.2,-0.18,-0.18,-0.17,-0.16,-0.15,-0.15,-0.15,-0.15,-0.15,-0.14,-0.14,-0.13,-0.13,-0.13,-0.13,-0.13,-0.12,-0.12,-0.12,-0.12,-0.12,-0.12,-0.12,-0.11,-0.11,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.11,0.12,0.12,0.12,0.13,0.13,0.13,0.14,0.14,0.14,0.14,0.15,0.16,0.17,0.17,0.21,0.24,0.24,0.26,0.26,0.27,0.28,0.29,0.31,0.33,0.33,0.34,0.36,0.36,0.38,0.4,0.42,0.42,0.44,0.44,0.45,0.47,0.47,0.48,0.48,0.48,0.48,0.49,0.5,0.53,0.56,0.57,0.59,0.59,0.61,0.66,0.69,0.7,0.75,0.78,0.78,0.82,0.86,0.86,0.87,0.96,0.98,1.0,1.01,1.04,1.06,1.07,1.07,1.13,1.22,1.23,1.28,1.29,1.34,1.35,1.42,1.45,1.46,1.47,1.51,1.58,1.76,1.76,1.96,2.05,2.06,2.2,2.3,2.4,2.45,2.46,2.59,2.6,2.64,2.65,2.68,2.81,2.84,2.89,2.9,2.97,3.0,3.1,3.16,3.57,3.58,3.62,3.69,3.7,3.81,3.9,4.0,4.05,4.08,4.1,4.1,4.11,4.29,4.41,4.54,4.92,4.92,4.94,5.04,5.04,5.12,5.15,5.31,5.38,5.44,5.62,5.75,5.76,5.77,5.88,6.08,6.1,6.13,6.21,6.23,6.24,6.55,6.59,6.65,6.67,6.69,6.69,6.73,6.78,7.0,7.04,7.06,7.06,7.07,7.07,7.32,7.33,7.51,7.65,7.69,7.73,7.77,7.78,7.87,7.91,8.04,8.08,8.1,8.33,8.33,8.33,8.33,8.33,8.42,8.44,8.46,8.48,8.55,8.58,8.67,8.68,8.71,9.2,9.35,9.43,9.43,9.7,9.73,9.73,9.88,9.97,10.13,10.2,10.3,10.39,10.48,10.57,10.58,10.73,10.78,10.81,10.81,10.85,10.97,11.05,11.09,11.17,11.29,11.29,11.29,11.63,11.68,11.86,11.88,11.93,12.0,12.18,12.5,12.78,12.84,12.86,12.89,12.96,12.99,13.04,13.27,13.39,13.69,13.93,14.23,14.24,14.44,14.59,14.64,14.8,14.85,15.17,15.38,15.87,15.88,15.92,16.01,16.24,16.3,16.35,18.32,18.52,18.58,18.64,18.77,18.85,19.0,19.84,19.88,19.91,20.58,20.99,21.57,22.14,22.81,23.42,23.89],"qcPool":[71.05,84.26,84.67,87.53,87.92,88.13,88.56,89.42,89.66,90.14,90.46,90.83,91.09,91.52,92.16,92.2,93.28,94.01,94.08,94.33,94.87,95.28,95.34,95.5,96.43,96.64,96.64,96.68,96.79,97.18,97.29,97.68,97.77,97.87,97.92,98.06,98.11,98.54,98.76,98.96,99.32,99.46,99.53,99.78,99.81,99.99,100.05,100.2,100.22,100.44,100.64,100.64,100.84,101.04,101.05,101.2,101.28,101.38,101.43,101.52,101.56,101.59,101.94,101.99,102.19,102.26,102.28,102.29,103.07,103.14,103.35,103.46,103.48,103.52,103.54,103.74,103.77,103.87,103.91,104.03,104.04,104.57,104.76,104.77,104.79,104.92,104.95,104.98,105.07,105.83,105.9,106.06,106.56,106.82,106.91,107.08,107.14,107.24,107.49,107.51,107.77,107.86,107.87,108.05,108.07,108.14,108.48,108.63,108.76,108.93,108.93,109.03,109.13,109.16,109.21,109.56,109.79,110.01,110.52,110.9,111.0,111.31,111.55,111.6,112.42,112.59,113.4,114.19,114.57,115.35,115.59,115.96,116.48,116.73,116.81,116.82,116.98,117.77,117.91,118.24,118.25,118.79,119.82,120.21,120.49,120.69,121.41,121.56,122.11,122.75,125.98,132.92,135.03,135.9,136.2,136.63,141.4,165.46],"wq":{"m":[35.0,45.0,47.0,48.0,50.0,50.0,50.0,51.0,52.0,52.4,53.0,53.0,54.0,55.0,55.0,55.0,55.0,56.0,56.0,57.0,57.0,57.0,58.0,58.0,58.0,58.0,59.0,59.0,59.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,61.0,61.0,62.0,62.0,62.0,62.0,62.0,62.0,62.0,62.0,63.0,63.0,63.0,63.0,64.0,64.0,64.0,64.0,64.0,65.0,65.0,65.0,65.0,65.0,65.0,65.0,65.0,65.0,65.0,66.0,66.0,66.0,66.0,66.0,67.0,67.0,67.0,67.0,67.0,67.0,68.0,68.0,68.0,68.0,68.0,68.0,69.0,69.0,69.0,69.0,69.0,70.0,70.0,70.0,70.0,70.0,70.0,70.0,70.0,70.0,70.0,70.0,70.0,70.0,70.0,71.0,71.0,71.0,71.0,71.0,72.0,72.0,72.0,72.0,72.0,72.0,72.0,73.0,73.0,73.0,73.9,74.0,74.0,74.0,75.0,75.0,75.0,75.0,75.0,75.0,75.0,75.0,75.0,75.0,75.0,76.0,76.0,76.0,76.0,76.0,77.0,77.0,77.0,78.0,78.0,78.0,78.0,78.0,79.0,79.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,81.0,81.0,82.0,82.0,82.0,82.0,82.0,83.0,83.0,83.0,84.0,84.0,85.0,85.0,85.0,85.0,85.0,86.0,86.0,87.0,88.0,88.0,88.1,90.0,90.0,90.0,90.0,91.0,92.0,92.0,94.0,95.0,97.0,100.0,100.0,104.0,107.0,116.0,183.0],"f":[32.0,38.0,40.0,41.0,42.0,43.0,43.0,44.0,45.0,45.0,45.0,45.0,46.0,46.0,47.0,47.0,47.0,48.0,48.0,48.0,48.0,49.0,49.0,49.3,50.0,50.0,50.0,50.0,50.0,50.0,50.0,51.0,51.0,51.0,51.0,51.0,52.0,52.0,52.0,52.0,52.0,52.0,53.0,53.0,53.0,53.0,53.0,53.0,54.0,54.0,54.0,54.0,54.0,55.0,55.0,55.0,55.0,55.0,55.0,55.0,55.0,55.2,56.0,56.0,56.0,56.0,56.0,56.0,57.0,57.0,57.0,57.0,57.0,57.0,57.0,57.0,58.0,58.0,58.0,58.0,58.0,58.0,58.0,58.0,59.0,59.0,59.0,59.0,59.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,61.0,61.0,61.0,61.0,61.0,61.0,61.0,62.0,62.0,62.0,62.0,62.0,62.0,62.0,63.0,63.0,63.0,63.0,63.0,63.0,63.2,64.0,64.0,64.0,64.0,64.0,65.0,65.0,65.0,65.0,65.0,65.0,65.0,65.0,65.0,65.0,66.0,66.0,66.0,66.0,67.0,67.0,67.0,67.0,67.0,67.0,68.0,68.0,68.0,68.0,68.0,68.0,69.0,69.0,70.0,70.0,70.0,70.0,70.0,70.0,70.0,71.0,71.0,71.0,72.0,72.0,72.0,72.0,73.0,73.0,73.0,74.0,74.0,74.3,75.0,75.0,75.0,75.0,76.0,77.0,77.0,78.0,78.0,80.0,80.0,80.0,81.0,82.0,83.0,85.0,86.0,90.0,99.0,124.0]}},"des":{"M":5000,"mean":[-11.9,-11.03,-10.15,-9.27,-8.39,-7.51,-6.64,-5.76,-4.88,-4.01,-3.13,-2.25,-1.37,-0.5,0.38,1.26,2.13,3.01,3.89,4.76,5.64,6.52,7.4,8.27,9.15,10.03,10.91,11.78,12.66,13.54,14.42,15.3,16.17,17.05,17.93,18.81,19.68,20.56,21.44,22.32,23.2,24.08,24.95,25.83,26.71,27.59,28.47,29.35,30.22,31.1,31.98,32.86,33.74,34.62,35.49,36.37,37.25,38.13,39.01,39.88,40.76,41.64,42.52,43.4,44.27,45.15,46.03,46.9,47.78,48.66,49.54,50.41,51.29,52.17,53.04,53.92,54.8,55.68,56.55,57.43,58.31,59.18,60.06,60.94,61.82,62.69,63.57,64.45,65.33,66.21,67.08,67.96,68.84,69.72,70.59,71.47,72.35,73.22,74.1,74.98,75.86],"unc":[4977,4957,4905,4811,4666,4513,4300,4064,3805,3551,3293,3069,2827,2602,2417,2241,2082,1914,1785,1659,1537,1426,1323,1220,1135,1049,981,906,845,789,727,672,627,582,540,497,454,415,378,353,326,304,273,247,230,214,206,191,181,174,165,152,140,130,123,116,100,91,89,83,78,72,63,59,58,53,47,44,42,37,34,32,31,29,26,24,21,18,17,17,16,14,14,11,10,9,8,8,8,8,8,8,8,8,7,7,7,7,7,7,7],"byBeta":{"3.0":{"mean":[-18.0,-17.18,-16.36,-15.54,-14.73,-13.91,-13.09,-12.27,-11.46,-10.64,-9.82,-9.0,-8.19,-7.37,-6.55,-5.74,-4.92,-4.1,-3.29,-2.47,-1.65,-0.83,-0.02,0.8,1.62,2.43,3.25,4.07,4.88,5.7,6.52,7.33,8.15,8.97,9.79,10.6,11.42,12.24,13.05,13.87,14.69,15.51,16.32,17.14,17.96,18.78,19.59,20.41,21.23,22.04,22.86,23.68,24.5,25.32,26.13,26.95,27.77,28.59,29.4,30.22,31.04,31.86,32.67,33.49,34.31,35.13,35.95,36.76,37.58,38.4,39.22,40.03,40.85,41.67,42.49,43.3,44.12,44.94,45.76,46.57,47.39,48.21,49.03,49.84,50.66,51.48,52.29,53.11,53.93,54.74,55.56,56.37,57.19,58.01,58.82,59.64,60.46,61.27,62.09,62.91,63.72],"unc":[5000,5000,5000,5000,4999,4994,4991,4982,4952,4894,4816,4710,4583,4421,4219,3992,3764,3529,3317,3113,2882,2692,2505,2321,2153,2001,1860,1723,1604,1499,1385,1292,1190,1117,1036,977,917,858,790,747,689,646,595,543,502,474,440,402,363,337,312,286,259,241,233,212,197,186,177,171,162,151,142,135,123,116,110,101,95,92,83,72,67,63,58,55,48,42,40,37,35,34,33,30,29,28,26,24,22,19,16,15,15,14,13,12,12,10,10,9,9],"medDelay":23.6},"3.5":{"mean":[-16.12,-15.28,-14.45,-13.61,-12.78,-11.94,-11.11,-10.27,-9.44,-8.6,-7.76,-6.93,-6.09,-5.25,-4.42,-3.58,-2.75,-1.91,-1.08,-0.24,0.6,1.43,2.27,3.1,3.94,4.78,5.61,6.45,7.28,8.12,8.95,9.79,10.62,11.46,12.29,13.13,13.96,14.8,15.63,16.47,17.3,18.14,18.98,19.81,20.65,21.48,22.32,23.16,23.99,24.83,25.66,26.5,27.33,28.17,29.0,29.84,30.67,31.51,32.34,33.18,34.02,34.85,35.69,36.52,37.36,38.19,39.03,39.86,40.7,41.53,42.37,43.21,44.04,44.88,45.71,46.55,47.38,48.22,49.06,49.89,50.73,51.56,52.4,53.24,54.07,54.91,55.74,56.58,57.42,58.25,59.09,59.93,60.76,61.6,62.44,63.27,64.11,64.95,65.78,66.62,67.46],"unc":[5000,5000,4997,4994,4988,4975,4943,4884,4788,4664,4513,4343,4107,3873,3649,3408,3182,2958,2746,2555,2373,2193,2036,1891,1767,1635,1517,1415,1296,1215,1123,1048,980,919,853,791,736,685,633,587,538,503,468,430,388,361,334,309,275,254,243,229,213,196,181,176,168,156,144,139,129,120,115,102,97,90,84,75,69,61,59,58,53,48,45,38,36,34,33,31,30,28,27,23,20,17,15,15,14,14,12,12,10,10,9,9,9,9,8,8,8],"medDelay":20.2},"4.0":{"mean":[-14.48,-13.63,-12.77,-11.92,-11.07,-10.22,-9.36,-8.51,-7.66,-6.81,-5.96,-5.1,-4.25,-3.4,-2.55,-1.69,-0.84,0.01,0.86,1.72,2.57,3.42,4.27,5.12,5.98,6.83,7.68,8.53,9.38,10.24,11.09,11.94,12.79,13.65,14.5,15.35,16.2,17.06,17.91,18.76,19.62,20.47,21.32,22.17,23.02,23.88,24.73,25.58,26.43,27.28,28.13,28.99,29.84,30.69,31.54,32.39,33.25,34.1,34.95,35.8,36.65,37.51,38.36,39.21,40.06,40.91,41.77,42.62,43.47,44.32,45.18,46.03,46.88,47.73,48.58,49.44,50.29,51.14,51.99,52.85,53.7,54.55,55.4,56.26,57.11,57.96,58.81,59.67,60.52,61.37,62.23,63.08,63.93,64.78,65.64,66.49,67.34,68.19,69.05,69.9,70.75],"unc":[5000,4995,4991,4977,4952,4894,4795,4667,4511,4348,4090,3859,3610,3377,3154,2902,2709,2497,2310,2162,1989,1851,1720,1608,1483,1367,1275,1177,1091,1023,963,886,821,765,707,654,614,564,524,484,451,406,376,344,315,287,269,250,232,215,205,189,183,173,159,147,135,129,124,112,105,98,89,84,75,70,63,60,55,51,48,46,42,39,36,33,31,28,28,26,22,22,19,16,14,13,13,12,10,10,10,9,9,9,8,8,8,8,8,8,8],"medDelay":17.4},"4.5":{"mean":[-13.09,-12.22,-11.36,-10.49,-9.62,-8.76,-7.89,-7.02,-6.16,-5.29,-4.42,-3.56,-2.69,-1.82,-0.96,-0.09,0.78,1.65,2.51,3.38,4.25,5.11,5.98,6.84,7.71,8.57,9.44,10.3,11.17,12.04,12.9,13.77,14.64,15.5,16.37,17.23,18.1,18.97,19.83,20.7,21.56,22.43,23.3,24.16,25.03,25.9,26.76,27.63,28.49,29.36,30.23,31.09,31.96,32.83,33.69,34.56,35.42,36.29,37.16,38.02,38.89,39.75,40.62,41.49,42.35,43.22,44.09,44.95,45.82,46.68,47.55,48.42,49.28,50.15,51.02,51.88,52.75,53.62,54.48,55.35,56.22,57.08,57.95,58.81,59.68,60.55,61.41,62.28,63.14,64.01,64.88,65.74,66.61,67.47,68.34,69.21,70.07,70.94,71.8,72.67,73.54],"unc":[4994,4987,4965,4923,4845,4720,4571,4414,4169,3935,3659,3425,3202,2942,2738,2525,2330,2196,2007,1854,1725,1618,1487,1379,1281,1188,1097,1026,961,889,822,766,704,659,612,564,528,486,436,408,377,345,313,288,264,246,226,209,200,193,179,171,160,146,135,130,119,110,102,94,85,82,78,68,61,58,58,51,46,43,40,38,35,33,31,27,25,23,21,19,18,17,15,12,12,10,10,9,9,9,8,8,8,8,8,8,8,8,7,7,7],"medDelay":15.1},"5.0":{"mean":[-11.9,-11.03,-10.15,-9.27,-8.39,-7.51,-6.64,-5.76,-4.88,-4.01,-3.13,-2.25,-1.37,-0.5,0.38,1.26,2.13,3.01,3.89,4.76,5.64,6.52,7.4,8.27,9.15,10.03,10.91,11.78,12.66,13.54,14.42,15.3,16.17,17.05,17.93,18.81,19.68,20.56,21.44,22.32,23.2,24.08,24.95,25.83,26.71,27.59,28.47,29.35,30.22,31.1,31.98,32.86,33.74,34.62,35.49,36.37,37.25,38.13,39.01,39.88,40.76,41.64,42.52,43.4,44.27,45.15,46.03,46.9,47.78,48.66,49.54,50.41,51.29,52.17,53.04,53.92,54.8,55.68,56.55,57.43,58.31,59.18,60.06,60.94,61.82,62.69,63.57,64.45,65.33,66.21,67.08,67.96,68.84,69.72,70.59,71.47,72.35,73.22,74.1,74.98,75.86],"unc":[4977,4957,4905,4811,4666,4513,4300,4064,3805,3551,3293,3069,2827,2602,2417,2241,2082,1914,1785,1659,1537,1426,1323,1220,1135,1049,981,906,845,789,727,672,627,582,540,497,454,415,378,353,326,304,273,247,230,214,206,191,181,174,165,152,140,130,123,116,100,91,89,83,78,72,63,59,58,53,47,44,42,37,34,32,31,29,26,24,21,18,17,17,16,14,14,11,10,9,8,8,8,8,8,8,8,8,7,7,7,7,7,7,7],"medDelay":13.0},"5.5":{"mean":[-10.89,-10.0,-9.12,-8.23,-7.35,-6.46,-5.58,-4.69,-3.8,-2.92,-2.03,-1.14,-0.25,0.64,1.53,2.41,3.3,4.19,5.08,5.97,6.86,7.75,8.63,9.52,10.41,11.3,12.19,13.08,13.97,14.85,15.74,16.63,17.52,18.41,19.29,20.18,21.07,21.95,22.84,23.73,24.62,25.51,26.4,27.28,28.17,29.06,29.95,30.84,31.73,32.61,33.5,34.39,35.28,36.17,37.06,37.94,38.83,39.72,40.6,41.49,42.38,43.27,44.16,45.04,45.93,46.82,47.71,48.6,49.49,50.38,51.27,52.15,53.04,53.93,54.82,55.71,56.6,57.49,58.38,59.26,60.15,61.04,61.93,62.81,63.7,64.59,65.48,66.37,67.26,68.15,69.03,69.92,70.81,71.7,72.59,73.48,74.37,75.25,76.14,77.03,77.92],"unc":[4955,4893,4794,4647,4483,4255,4006,3725,3469,3218,2999,2729,2550,2352,2173,2015,1864,1737,1606,1497,1393,1281,1195,1102,1027,947,875,820,766,709,652,609,560,522,482,441,401,365,345,318,285,262,237,226,210,200,193,175,167,157,146,140,130,117,104,98,91,84,81,76,68,63,60,53,49,46,41,38,37,33,31,28,27,26,22,19,18,16,16,15,13,13,12,9,8,8,8,8,8,8,8,7,7,7,7,7,7,7,7,7,7],"medDelay":11.2},"6.0":{"mean":[-10.03,-9.14,-8.24,-7.35,-6.45,-5.56,-4.66,-3.76,-2.87,-1.97,-1.07,-0.18,0.72,1.61,2.51,3.41,4.3,5.2,6.1,6.99,7.89,8.79,9.69,10.58,11.48,12.37,13.27,14.16,15.06,15.96,16.85,17.75,18.65,19.55,20.44,21.34,22.24,23.14,24.03,24.93,25.83,26.73,27.62,28.52,29.42,30.31,31.21,32.1,33.0,33.89,34.79,35.69,36.58,37.48,38.37,39.27,40.16,41.06,41.96,42.85,43.75,44.65,45.54,46.44,47.33,48.23,49.12,50.02,50.91,51.81,52.71,53.6,54.5,55.39,56.29,57.18,58.08,58.98,59.87,60.77,61.67,62.57,63.46,64.36,65.26,66.15,67.05,67.95,68.84,69.74,70.64,71.53,72.43,73.32,74.22,75.12,76.01,76.91,77.8,78.7,79.6],"unc":[4902,4794,4645,4471,4242,3976,3693,3428,3194,2948,2718,2545,2330,2143,1993,1850,1715,1590,1485,1382,1280,1173,1089,1010,929,869,805,754,694,648,599,554,506,476,435,394,366,339,306,278,258,242,221,211,199,189,181,161,151,146,139,127,113,103,98,91,84,78,75,70,65,57,53,47,45,42,39,35,33,28,27,27,24,21,19,18,17,15,15,13,12,11,10,8,8,8,8,8,7,7,7,7,7,7,7,7,7,7,7,6,6],"medDelay":9.8},"6.5":{"mean":[-9.21,-8.31,-7.4,-6.5,-5.6,-4.69,-3.79,-2.88,-1.98,-1.07,-0.17,0.74,1.64,2.55,3.45,4.36,5.26,6.17,7.07,7.98,8.88,9.79,10.69,11.6,12.5,13.41,14.31,15.22,16.12,17.03,17.93,18.83,19.74,20.64,21.54,22.45,23.35,24.26,25.16,26.06,26.97,27.87,28.78,29.68,30.58,31.49,32.39,33.3,34.2,35.11,36.01,36.92,37.82,38.73,39.63,40.54,41.44,42.35,43.25,44.15,45.06,45.96,46.87,47.77,48.68,49.58,50.49,51.39,52.29,53.2,54.1,55.01,55.91,56.82,57.72,58.63,59.53,60.43,61.34,62.24,63.15,64.05,64.95,65.86,66.76,67.67,68.57,69.48,70.38,71.29,72.19,73.09,74.0,74.9,75.81,76.71,77.62,78.52,79.43,80.33,81.23],"unc":[4813,4670,4499,4261,3988,3701,3437,3184,2938,2710,2545,2341,2145,2003,1847,1721,1586,1481,1382,1276,1173,1085,999,934,866,818,753,701,654,606,555,510,469,434,396,364,335,303,286,263,245,225,213,201,191,179,164,149,144,137,127,119,105,96,93,86,79,75,70,65,57,54,49,44,41,39,35,30,29,28,25,21,20,20,18,17,16,15,14,11,10,10,10,8,8,7,7,7,7,7,7,7,7,7,7,7,6,6,6,6,6],"medDelay":8.6},"7.0":{"mean":[-8.55,-7.64,-6.73,-5.82,-4.9,-3.99,-3.08,-2.17,-1.26,-0.35,0.56,1.48,2.39,3.3,4.21,5.12,6.03,6.95,7.86,8.77,9.68,10.59,11.5,12.41,13.32,14.23,15.14,16.06,16.97,17.88,18.79,19.7,20.61,21.52,22.43,23.34,24.25,25.16,26.07,26.98,27.89,28.8,29.71,30.62,31.54,32.45,33.36,34.27,35.18,36.09,37.0,37.91,38.82,39.73,40.64,41.56,42.47,43.38,44.29,45.2,46.11,47.02,47.94,48.85,49.76,50.67,51.58,52.49,53.4,54.31,55.22,56.13,57.04,57.95,58.86,59.78,60.69,61.6,62.51,63.42,64.33,65.24,66.15,67.07,67.98,68.89,69.8,70.71,71.62,72.53,73.44,74.36,75.27,76.18,77.09,78.0,78.91,79.82,80.73,81.64,82.56],"unc":[4714,4537,4290,4025,3744,3472,3221,2967,2749,2577,2371,2176,2024,1866,1737,1614,1495,1391,1282,1190,1097,1014,937,885,825,773,716,667,612,566,525,471,437,401,371,337,311,292,267,247,233,217,202,189,179,168,155,142,133,127,118,110,99,91,86,82,74,70,64,58,55,51,47,41,38,34,32,30,27,25,22,20,19,19,18,17,16,12,10,10,10,10,10,7,7,7,7,7,7,7,7,7,7,7,7,6,6,6,6,4,4],"medDelay":7.5},"7.5":{"mean":[-7.95,-7.03,-6.12,-5.2,-4.28,-3.37,-2.45,-1.53,-0.61,0.3,1.22,2.14,3.06,3.98,4.89,5.81,6.73,7.64,8.56,9.48,10.39,11.31,12.22,13.14,14.06,14.98,15.9,16.81,17.73,18.65,19.57,20.48,21.4,22.32,23.24,24.15,25.07,25.99,26.91,27.82,28.74,29.66,30.57,31.49,32.41,33.32,34.24,35.16,36.07,36.99,37.9,38.82,39.74,40.65,41.57,42.49,43.41,44.32,45.24,46.16,47.08,47.99,48.91,49.83,50.75,51.66,52.58,53.5,54.41,55.33,56.25,57.16,58.08,59.0,59.91,60.83,61.75,62.67,63.58,64.5,65.42,66.34,67.25,68.17,69.09,70.01,70.92,71.84,72.75,73.67,74.59,75.5,76.42,77.34,78.25,79.17,80.09,81.0,81.92,82.84,83.75],"unc":[4587,4361,4111,3816,3539,3282,3039,2810,2612,2431,2232,2068,1909,1763,1635,1531,1419,1314,1219,1119,1041,964,901,842,788,746,686,623,578,542,485,451,408,377,350,322,301,278,254,241,223,209,189,181,172,158,148,134,129,118,112,103,94,88,83,76,71,62,60,57,53,49,43,37,34,34,30,25,24,23,21,19,19,19,18,15,14,11,10,10,10,9,9,7,7,7,7,7,7,7,7,7,7,7,6,6,6,4,4,3,3],"medDelay":6.6},"8.0":{"mean":[-7.35,-6.43,-5.5,-4.58,-3.65,-2.73,-1.81,-0.88,0.04,0.97,1.89,2.81,3.74,4.66,5.58,6.51,7.43,8.35,9.27,10.19,11.11,12.04,12.96,13.88,14.8,15.72,16.65,17.57,18.49,19.41,20.34,21.26,22.18,23.1,24.03,24.95,25.87,26.8,27.72,28.64,29.56,30.48,31.41,32.33,33.25,34.18,35.1,36.02,36.94,37.87,38.79,39.71,40.64,41.56,42.48,43.4,44.32,45.25,46.17,47.09,48.01,48.94,49.86,50.78,51.7,52.63,53.55,54.47,55.39,56.32,57.24,58.16,59.09,60.01,60.93,61.85,62.78,63.7,64.62,65.54,66.47,67.39,68.31,69.24,70.16,71.08,72.0,72.93,73.85,74.77,75.7,76.62,77.54,78.46,79.39,80.31,81.23,82.16,83.08,84.0,84.93],"unc":[4444,4201,3910,3629,3364,3127,2900,2683,2492,2309,2136,1965,1815,1684,1574,1461,1347,1263,1153,1081,992,932,871,811,768,713,645,593,557,509,467,424,389,361,338,312,289,264,248,232,214,199,184,176,165,152,143,128,122,114,105,102,91,86,78,72,65,59,59,56,50,44,41,36,34,31,29,24,23,21,20,19,19,19,16,14,13,10,10,10,9,9,9,7,7,7,7,7,7,7,7,7,7,6,6,6,4,4,3,3,3],"medDelay":5.7}}}};
+/* <<<WEB_DATA */
+
+var Y = 365.25*86400, D = 86400, H = 3600, MIN = 60;
+var ISOTOPES = [
+  ['C-11',   20.334*MIN],['N-13',    9.965*MIN],['O-15',  122.24],['F-18',  109.77*MIN],
+  ['Cu-64', 12.7001*H],['Ga-68',  67.71*MIN],['Zr-89', 78.41*H],['Tc-99m', 6.0066*H],
+  ['I-123', 13.22*H],['I-124',  4.18*D],['I-131',  8.0252*D],['Lu-177', 6.6446*D]
+];
+var ACT_UNITS = [
+  ['Bq',  1e-6, 0], ['kBq', 1e-3, 0], ['MBq', 1, 1], ['GBq', 1e3, 3],
+  ['TBq', 1e6, 4], ['μCi', 37, 1], ['mCi', 37, 2], ['Ci', 3.7e4, 3]
+];
+var ACT_UNIT = localStorage.getItem('fdg-unit') || 'mCi';
+if (!ACT_UNITS.some(function(u){ return u[0] === ACT_UNIT; })) ACT_UNIT = 'mCi';
+function uFactor(){ for (var i = 0; i < ACT_UNITS.length; i++) if (ACT_UNITS[i][0] === ACT_UNIT) return ACT_UNITS[i][1]; return 1; }
+function uDec(){ for (var i = 0; i < ACT_UNITS.length; i++) if (ACT_UNITS[i][0] === ACT_UNIT) return ACT_UNITS[i][2]; return 2; }
+function fmt(x, d){
+  if (!Number.isFinite(x)) return '—';
+  if (d === undefined) d = 1;
+  return x.toLocaleString('en-US', { minimumFractionDigits:d, maximumFractionDigits:d });
+}
+function fmtAct(x){ return fmt(x / uFactor(), uDec()); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function toNum(tok){ var v = parseFloat(tok); return Number.isFinite(v) ? v : NaN; }
+function fx(x){ return x.toFixed(1); }
+function tfW(str, fs){
+  var w = 0, i;
+  for (i = 0; i < str.length; i++) w += (str.charCodeAt(i) > 0x2E7F ? fs : fs*0.56);
+  return w;
+}
+function svgText(x, y, str, o){
+  o = o || {};
+  return '<text x="'+fx(x)+'" y="'+fx(y)+'" font-size="'+(o.fs || 12)+'" fill="'+(o.fill || '#8b99ab')+'"'
+    + (o.an ? ' text-anchor="'+o.an+'"' : '') + (o.w ? ' font-weight="'+o.w+'"' : '')
+    + (o.halo ? ' stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"' : '')
+    + '>' + str + '</text>';
+}
+function fmtClock(min){
+  var m = ((Math.round(min) % 1440) + 1440) % 1440;
+  var h = Math.floor(m/60), mm = m % 60;
+  return (h<10?'0':'')+h+':'+(mm<10?'0':'')+mm;
+}
+function simSigned(x, d){ return (x < 0 ? '−' : '+') + Math.abs(x).toFixed(d === undefined ? 1 : d); }
+
+var $ = function(id){ return document.getElementById(id); };
+
+function halfLifeMin(){
+  var sel = $('set-isotope').value;
+  for (var i = 0; i < ISOTOPES.length; i++) if (ISOTOPES[i][0] === sel) return ISOTOPES[i][1]/60;
+  return 109.77;
+}
+function lambda(){ return Math.LN2 / halfLifeMin(); }
+function coeffRaw(){ var v = toNum($('set-coeff').value); return v > 0 ? v : 0.11; }
+function coeffVal(){ return coeffRaw() * uFactor(); }
+function epsVal(){ var v = toNum($('set-eps').value); return (v >= 0 ? v : 2.85) * uFactor(); }
+
+/* ===== 覆盖目标与推荐 η_s（从当前 β 下的 5,000 批权衡曲线自动搜索） ===== */
+var COV = { mode:'99', p:0.99 };
+function desCurve(b){
+  var bv = (b !== undefined && Number.isFinite(b)) ? b : (SIM && Number.isFinite(SIM.beta) ? SIM.beta : 5.0);
+  var key = bv.toFixed(1);
+  if (WD.des && WD.des.byBeta && WD.des.byBeta[key]) return WD.des.byBeta[key];
+  return WD.des;
+}
+function allowDesUncovered(){ return Math.floor((1 - COV.p) * WD.des.M + 1e-9); }
+function builtinDesEta(b){
+  var allow = allowDesUncovered(), unc = desCurve(b).unc;
+  for (var j = 0; j < WD.eta.length; j++) if (unc[j] <= allow) return WD.eta[j];
+  return WD.eta[WD.eta.length - 1];
+}
+function renderCovCard(){
+  document.querySelectorAll('#cov-seg [data-cov]').forEach(function(b){
+    b.classList.toggle('active', COV.mode !== 'custom' && b.getAttribute('data-cov') === COV.mode);
+  });
+  $('cov-custom').classList.toggle('active', COV.mode === 'custom');
+  var eb = builtinDesEta();
+  var pctTxt = (COV.p*100).toFixed(COV.mode === 'custom' ? 1 : 0) + '%';
+  $('cov-note-txt').textContent = 'Recommended η = ' + eb.toFixed(2) + ' (reaches ' + pctTxt + ' coverage in 5,000 batches at β = ' + SIM.beta.toFixed(1) + ')';
+}
+function setCov(mode, p){
+  if (mode === 'custom'){
+    if (p >= 50 && p <= 100) COV.p = p/100;
+    else { COV.p = 0.97; $('cov-p').value = '97'; }
+  } else {
+    COV.p = (mode === '95') ? 0.95 : 0.99;
+  }
+  COV.mode = mode;
+  SIM.eta = builtinDesEta();
+  SIM.manualLoadMBq = null;
+  renderCovCard();
+  simRecompute(false);
+}
+
+/* ===== Beta(2, β) 分布与抽样 ===== */
+function betaCDF(x, b){ var y = 1 - x; return (b + 1)*(1 - Math.pow(y, b)) - b*(1 - Math.pow(y, b + 1)); }
+function betaPDF(x, b){ if (x <= 0 || x >= 1) return 0; return b*(b + 1)*x*Math.pow(1 - x, b - 1); }
+function betaPPF(u, b){
+  var lo = 0, hi = 1, k;
+  for (k = 0; k < 50; k++){
+    var mid = (lo + hi)/2;
+    if (betaCDF(mid, b) < u) lo = mid; else hi = mid;
+  }
+  return (lo + hi)/2;
+}
+function lateProb(b){ return 1 - betaCDF(1/3, b); }
+function arrKind(d){ return d < -1 ? 'early' : (d > 1 ? 'late' : 'ontime'); }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function wqSample(tab){
+  var h = (tab.length - 1)*Math.random(), lo = Math.floor(h), hi = Math.min(lo + 1, tab.length - 1);
+  return tab[lo] + (tab[hi] - tab[lo])*(h - lo);
+}
+
+/* ===== 仿真全局状态 ===== */
+var SIM = {
+  base:null, run:null,
+  t:0, playing:false, raf:0, last:0, lastDraw:0,
+  speed:1, beta:5.0, planTau:12.0,
+  eta:1.66, manualLoadMBq:null,
+  started:false, pos:null, posMs:0, far:0, easeN:0, tm:0, tg:null, st:null
+};
+var SIM_RATE = 4;
+var SIM_DEMO_T0 = 450; /* 07:30 */
+var SC = { W:320, H:586 };
+var SG = { W:760, minW:560, Lm:50, Rm:14, T:34, B:62 };
+
+function simDraw(n){
+  var sex = [], w = [], tauRatio = [], bias = [], u = [], i;
+  for (i = 0; i < n; i++){
+    var isM = Math.random() < WD.sim.pMale;
+    sex.push(isM ? 'M' : 'F');
+    w.push(Math.round(wqSample(isM ? WD.sim.wq.m : WD.sim.wq.f)*10)/10);
+    tauRatio.push(pick(WD.sim.tauPool) / WD.sim.tau);
+    bias.push(pick(WD.sim.biasPool));
+    u.push(Math.random());
+  }
+  return { n:n, sex:sex, w:w, tauRatio:tauRatio, bias:bias, u:u, qc:pick(WD.sim.qcPool) };
+}
+
+function simSchedule(arrival, service){
+  var n = arrival.length, tInj = new Array(n), order = [], i;
+  for (i = 0; i < n; i++) order.push(i);
+  order.sort(function(a, b){ return arrival[a] - arrival[b] || a - b; });
+  var queue = [], ptr = 0, current = 0, served = 0, events = [];
+  while (served < n){
+    while (ptr < n && arrival[order[ptr]] <= current){ queue.push(order[ptr]); queue.sort(function(a, b){ return a - b; }); ptr++; }
+    if (!queue.length){ current = Math.max(0, arrival[order[ptr]]); continue; }
+    i = queue.shift();
+    tInj[i] = current;
+    events.push({ i:i, start:current, end:current + service[i] });
+    current += service[i];
+    served++;
+  }
+  return { tInj:tInj, events:events };
+}
+
+function simRun(base, beta, planTau, etaUse, manualLoad){
+  var n = base.n, lam = lambda(), c = coeffVal(), eps = epsVal();
+  var plan = [], delta = [], arrival = [], tau = [], doses = [], act = [], ev = [], i;
+  for (i = 0; i < n; i++){
+    plan.push(i * planTau);
+    delta.push(-30 + 90*betaPPF(base.u[i], beta));
+    arrival.push(plan[i] + delta[i]);
+    tau.push(Math.max(1.0, base.tauRatio[i] * planTau));
+    var d_i = c * base.w[i];
+    doses.push(d_i);
+    act.push(d_i*(1 + base.bias[i]/100));
+  }
+  var sch = simSchedule(arrival, tau);
+  var need = base.qc, planEst = 0, dSum = 0, dMax = -Infinity, dMin = Infinity, late = 0, early = 0, tLast = -Infinity;
+  var ORD = { arrive:0, end:1, start:2 };
+  for (i = 0; i < n; i++){
+    planEst += doses[i]*Math.exp(lam*plan[i]);
+    need += act[i]*Math.exp(lam*sch.tInj[i]);
+    var d = sch.tInj[i] - plan[i];
+    dSum += d; dMax = Math.max(dMax, d); dMin = Math.min(dMin, d);
+    if (delta[i] > 0) late++;
+    if (delta[i] < -1) early++;
+    tLast = Math.max(tLast, sch.tInj[i] + tau[i]);
+    ev.push({ t:arrival[i], k:'arrive', i:i }, { t:sch.tInj[i], k:'start', i:i }, { t:sch.tInj[i] + tau[i], k:'end', i:i });
+  }
+  ev.sort(function(a, b){ return a.t - b.t || ORD[a.k] - ORD[b.k] || a.i - b.i; });
+  var eb = builtinDesEta(beta);
+  var recLoad = eps + eb * planEst;
+  var load = (manualLoad !== null && Number.isFinite(manualLoad)) ? manualLoad : (eps + etaUse * planEst);
+  var effEta = planEst > 0 ? (load - eps)/planEst : etaUse;
+  var reqEta = planEst > 0 ? (need - eps)/planEst : 1.0;
+
+  var R = load - base.qc, shortAtPatient = -1, coveredCount = 0;
+  var isShortPat = new Array(n);
+  for (i = 0; i < n; i++) isShortPat[i] = false;
+  for (var k = 0; k < sch.events.length; k++){
+    var e2 = sch.events[k];
+    R -= act[e2.i]*Math.exp(lam*e2.start);
+    if (R < -1e-9){
+      isShortPat[e2.i] = true;
+      if (shortAtPatient < 0){ shortAtPatient = e2.i + 1; }
+    } else {
+      coveredCount++;
+    }
+  }
+  var endVialT0 = R;
+  var endVialNow = Math.max(0, R * Math.exp(-lam * tLast));
+
+  return {
+    n:n, beta:beta, plan:plan, planTau:planTau, delta:delta, arrival:arrival, tau:tau, tInj:sch.tInj,
+    doses:doses, act:act, events:sch.events, ev:ev, lam:lam,
+    need:need, planEst:planEst, planBaseWithQC:eps + planEst, eps:eps,
+    recLoad:recLoad, load:load, effEta:effEta, reqEta:reqEta,
+    shortAtPatient:shortAtPatient, isShortPat:isShortPat, coveredCount:coveredCount,
+    endVialT0:endVialT0, endVialNow:endVialNow,
+    meanDelay:dSum/n, maxDelay:dMax, minDelay:dMin, late:late, early:early,
+    tPlanEnd:plan[n - 1], tRealEnd:sch.tInj[n - 1], tEnd:tLast
+  };
+}
+
+function simN(){
+  var n = Math.round(toNum($('sim-N').value));
+  return (n >= 6 && n <= 40) ? n : 25;
+}
+function simPlanTau(){
+  var v = toNum($('sim-tau').value);
+  return (v >= 2 && v <= 60) ? v : 12.0;
+}
+function simStop(){
+  if (SIM.playing) $('sim-play').textContent = 'Play';
+  SIM.playing = false;
+  cancelAnimationFrame(SIM.raf);
+  clearTimeout(SIM.tm);
+}
+function simRandomBatch(n){
+  SIM.base = simDraw(n);
+  $('sim-N').value = n;
+  SIM.t = 0;
+  SIM.started = false;
+  SIM.manualLoadMBq = null;
+  SIM.planTau = simPlanTau();
+  simRecompute(true);
+}
+function simRecompute(resetTime){
+  if (!SIM.base) return;
+  var wasFinished = !resetTime && SIM.started && SIM.run && (SIM.t >= SIM.run.tEnd - 1e-6);
+  simStop();
+  SIM.planTau = simPlanTau();
+  SIM.run = simRun(SIM.base, SIM.beta, SIM.planTau, SIM.eta, SIM.manualLoadMBq);
+  if (resetTime || !Number.isFinite(SIM.t)){
+    SIM.t = 0;
+    SIM.started = false;
+  } else if (wasFinished || SIM.t >= SIM.run.tEnd - 1e-6){
+    SIM.t = SIM.run.tEnd;
+    SIM.started = true;
+  }
+  SIM.pos = null;
+  simRenderAll();
+}
+
+/* ===== 板块 1 图表：性别体重分布图 & 到达偏差分布图 ===== */
+function renderWeightChart(){
+  var box = $('chart-weight'), run = SIM.run, base = SIM.base;
+  if (!box || !run || !base) return;
+  var W = Math.max(300, box.clientWidth || 460), H = 186;
+  var Lm = 36, Rm = 14, T = 18, B = 34, pw = W - Lm - Rm, ph = H - T - B;
+  var bins = WD.sim.wBins, hM = WD.sim.wHistM, hF = WD.sim.wHistF;
+  var xMin = 30, xMax = 115;
+  var X = function(w){ return Lm + (Math.max(xMin, Math.min(xMax, w)) - xMin)/(xMax - xMin)*pw; };
+  var maxPct = 26;
+  var Y = function(p){ return T + ph - (p/maxPct)*ph; };
+
+  var svg = '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">';
+  svg += '<rect x="'+Lm+'" y="'+T+'" width="'+pw+'" height="'+ph+'" fill="#fff" stroke="#d5dfec"/>';
+
+  var bw = pw / (bins.length - 1);
+  for (var k = 0; k < bins.length - 1; k++){
+    var x0 = Lm + k*bw;
+    var yF = Y(hF[k]), yM = Y(hM[k]);
+    svg += '<rect x="'+fx(x0 + 1.2)+'" y="'+fx(yF)+'" width="'+fx(bw*0.44)+'" height="'+fx(T + ph - yF)+'" fill="#d97798" opacity="0.68"/>';
+    svg += '<rect x="'+fx(x0 + 1.2 + bw*0.44)+'" y="'+fx(yM)+'" width="'+fx(bw*0.44)+'" height="'+fx(T + ph - yM)+'" fill="#17539e" opacity="0.74"/>';
+  }
+
+  var calMeanW = 66.8;
+  var xCal = X(calMeanW);
+  svg += '<line x1="'+fx(xCal)+'" y1="'+T+'" x2="'+fx(xCal)+'" y2="'+(T+ph)+'" stroke="#0c7a55" stroke-width="1.4" stroke-dasharray="4 3"/>';
+  svg += svgText(xCal + 5, T + 13, 'Pool mean 66.8 kg', { fs:11, w:600, fill:'#0c7a55', halo:true });
+
+  svg += '<rect x="'+(W - Rm - 138)+'" y="'+(T + 6)+'" width="9" height="9" rx="2" fill="#17539e" opacity="0.8"/>'
+    + svgText(W - Rm - 125, T + 14, 'Male (56.6%)', { fs:10.5, fill:'#152436' })
+    + '<rect x="'+(W - Rm - 138)+'" y="'+(T + 20)+'" width="9" height="9" rx="2" fill="#d97798" opacity="0.8"/>'
+    + svgText(W - Rm - 125, T + 28, 'Female (43.4%)', { fs:10.5, fill:'#152436' });
+
+  var wSum = 0, nM = 0;
+  for (var i = 0; i < base.w.length; i++){
+    wSum += base.w[i];
+    var isM = base.sex[i] === 'M';
+    if (isM) nM++;
+    svg += '<circle cx="'+fx(X(base.w[i]))+'" cy="'+fx(T + ph - (isM ? 5 : 11))+'" r="3.3" fill="'+(isM ? '#17539e' : '#c94a76')+'" stroke="#fff" stroke-width="1"/>';
+  }
+  var batchMeanW = wSum / base.w.length;
+
+  [30, 45, 60, 75, 90, 105].forEach(function(tk){
+    var xx = X(tk);
+    svg += '<line x1="'+fx(xx)+'" y1="'+(T+ph)+'" x2="'+fx(xx)+'" y2="'+(T+ph+4)+'" stroke="#b9c6d6"/>';
+    svg += svgText(xx, T + ph + 15, String(tk), { an:'middle', fs:11 });
+  });
+  svg += svgText(Lm + pw/2, H - 3, 'Body weight (kg) · Bars: historical pool (n = 5,057) · Dots: sampled batch', { an:'middle', fs:11, fill:'#5f7085' });
+  svg += '</svg>';
+  box.innerHTML = svg;
+  $('foot-weight').innerHTML =
+    '<span>Sampled batch (N = ' + base.n + '): <b>' + nM + ' male / ' + (base.w.length - nM) + ' female</b></span>'
+    + '<span>Batch mean weight: <b>' + batchMeanW.toFixed(1) + ' kg</b> (' + fmtAct(batchMeanW*coeffVal()) + ' ' + ACT_UNIT + ')</span>';
+}
+
+function renderArrivalChart(){
+  var box = $('chart-arrival'), run = SIM.run;
+  if (!box || !run) return;
+  var W = Math.max(300, box.clientWidth || 460), H = 186;
+  var Lm = 36, Rm = 14, T = 18, B = 34, pw = W - Lm - Rm, ph = H - T - B;
+  var X = function(d){ return Lm + (d + 30)/90 * pw; };
+  var maxPdf = Math.max(betaPDF(1/SIM.beta, SIM.beta), betaPDF(1/5.0, 5.0)) / 90 * 1.12;
+  var Y = function(f){ return T + ph - (f / maxPdf)*ph; };
+
+  var svg = '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">';
+  svg += '<rect x="'+Lm+'" y="'+T+'" width="'+pw+'" height="'+ph+'" fill="#fff" stroke="#d5dfec"/>';
+
+  var ptsEarly = [fx(X(-30))+','+fx(T+ph)], ptsLate = [fx(X(0))+','+fx(T+ph)], ptsAll = [], ptsBase = [];
+  var d, f, f5;
+  for (d = -30; d <= 60 + 1e-9; d += 1.0){
+    var u = Math.max(0, Math.min(1, (d + 30)/90));
+    f = betaPDF(u, SIM.beta)/90;
+    f5 = betaPDF(u, 5.0)/90;
+    var pt = fx(X(d))+','+fx(Y(f));
+    ptsAll.push(pt);
+    ptsBase.push(fx(X(d))+','+fx(Y(f5)));
+    if (d <= 0.01) ptsEarly.push(pt);
+    if (d >= -0.01) ptsLate.push(pt);
+  }
+  ptsEarly.push(fx(X(0))+','+fx(T+ph));
+  ptsLate.push(fx(X(60))+','+fx(T+ph));
+  svg += '<polygon points="'+ptsEarly.join(' ')+'" fill="#1e9e5a" opacity="0.15"/>';
+  svg += '<polygon points="'+ptsLate.join(' ')+'" fill="#d9821b" opacity="0.19"/>';
+
+  if (Math.abs(SIM.beta - 5.0) > 1e-4){
+    svg += '<polyline points="'+ptsBase.join(' ')+'" fill="none" stroke="#9aa7b6" stroke-width="1.4" stroke-dasharray="4 3"/>';
+  }
+  svg += '<polyline points="'+ptsAll.join(' ')+'" fill="none" stroke="#17539e" stroke-width="2.2"/>';
+
+  var x0 = X(0);
+  svg += '<line x1="'+fx(x0)+'" y1="'+T+'" x2="'+fx(x0)+'" y2="'+(T+ph)+'" stroke="#5f7085" stroke-width="1.4" stroke-dasharray="4 3"/>';
+  svg += svgText(x0 - 6, T + 13, 'Early', { an:'end', fs:11, w:700, fill:'#1e9e5a', halo:true });
+  svg += svgText(x0 + 6, T + 13, 'Late (' + (lateProb(SIM.beta)*100).toFixed(1) + '%)', { an:'start', fs:11, w:700, fill:'#c26a0c', halo:true });
+
+  var COL = { early:'#1e9e5a', ontime:'#8fa3bd', late:'#d9821b' };
+  for (var i = 0; i < run.n; i++){
+    var di = run.delta[i], col = COL[arrKind(di)];
+    svg += '<circle cx="'+fx(X(di))+'" cy="'+fx(T + ph - 5.5)+'" r="3.4" fill="'+col+'" stroke="#fff" stroke-width="1"/>';
+  }
+
+  [-30, -15, 0, 15, 30, 45, 60].forEach(function(tk){
+    var xx = X(tk);
+    svg += '<line x1="'+fx(xx)+'" y1="'+(T+ph)+'" x2="'+fx(xx)+'" y2="'+(T+ph+4)+'" stroke="#b9c6d6"/>';
+    svg += svgText(xx, T + ph + 15, (tk > 0 ? '+' : '') + tk, { an:'middle', fs:11 });
+  });
+  svg += svgText(Lm + pw/2, H - 3, 'Arrival time deviation from planned time (min) · Dots: sampled batch', { an:'middle', fs:11, fill:'#5f7085' });
+  svg += '</svg>';
+  box.innerHTML = svg;
+  $('sim-beta-val').textContent = 'β = ' + SIM.beta.toFixed(1) + ' · late arrivals ' + (lateProb(SIM.beta)*100).toFixed(1) + '%';
+  var curDes = desCurve(SIM.beta);
+  var medDlyTxt = curDes.medDelay !== undefined ? (' · 5,000-batch median delay: <b>+' + curDes.medDelay.toFixed(1) + ' min</b>') : '';
+  $('foot-arrival').innerHTML =
+    '<span>Peak offset: <b>' + simSigned(-30 + 90/SIM.beta, 1) + ' min</b>' + medDlyTxt + '</span>'
+    + '<span>This batch: <b style="color:#1e9e5a">' + run.early + ' early</b> · <b style="color:#d9821b">' + run.late + '/' + run.n + ' (' + (run.late/run.n*100).toFixed(0) + '%) late</b></span>';
+}
+
+/* ===== 板块 2：装药前设定卡（仅含事前信息，不剧透执行需求）+ 5,000 批权衡图 ===== */
+function renderDecisionAndTradeoff(finished){
+  var run = SIM.run;
+  if (!run) return;
+
+  var inLoad = $('in-load');
+  if (document.activeElement !== inLoad){
+    inLoad.value = (run.load / uFactor()).toFixed(uDec());
+    inLoad.step = uFactor() >= 30 ? '0.5' : '10';
+  }
+
+  var inEta = $('in-eta');
+  if (document.activeElement !== inEta){
+    inEta.value = run.effEta.toFixed(2);
+  }
+  var eb = builtinDesEta();
+  $('btn-set-rec').textContent = 'Use recommended η (' + eb.toFixed(2) + ' for β = ' + SIM.beta.toFixed(1) + ')';
+  $('tf-mini-title').textContent = 'Safety Factor Trade-off Curve (5,000 simulated batches · β = ' + SIM.beta.toFixed(1) + ')';
+
+  renderDesTradeoffSVG(eb, run.effEta, finished ? run.reqEta : null);
+}
+
+var DES_TFG = null;
+function renderDesTradeoffSVG(eb, etaCur, etaReqIfDone){
+  var box = $('chart-des-tf');
+  if (!box || !WD.des) return;
+  var W = Math.max(340, box.clientWidth || 525), Lm = 48, Rm = 50, pw = W - Lm - Rm;
+  var topU = 26, ph = 148, botU = topU + ph, topL = botU, botL = topL + ph, H = botL + 26;
+  var lo = 0.995, hi = 2.005, mTop = 100, uTop = 5000;
+  var X = function(e){ return Lm + (e - lo)/(hi - lo)*pw; };
+  var YU = function(y){ return botU - Math.max(0, Math.min(mTop, y))/mTop*ph; };
+  var YL = function(y){ return botL - Math.max(0, Math.min(uTop, y))/uTop*ph; };
+  DES_TFG = { W:W, H:H, Lm:Lm, pw:pw, lo:lo, hi:hi };
+
+  var curve = desCurve(SIM.beta);
+  var mean = curve.mean, unc = curve.unc;
+  var baseCurve = desCurve(5.0);
+  var jb = Math.max(0, Math.min(WD.eta.length - 1, Math.round((eb - 1.00)/0.01)));
+  var eClamp = Math.max(1.00, Math.min(2.00, etaCur));
+  var jc = Math.max(0, Math.min(WD.eta.length - 1, Math.round((eClamp - 1.00)/0.01)));
+  var hasCur = Math.abs(eClamp - eb) > 1e-4;
+
+  var C = { blue:'#17539e', red:'#c62828', ok:'#0c7a55', orange:'#d9821b', frame:'#c4cfdd' };
+  var svg = '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">';
+  svg += '<rect x="'+Lm+'" y="'+topU+'" width="'+pw+'" height="'+ph+'" fill="#fff" stroke="'+C.frame+'"/>';
+  svg += '<rect x="'+Lm+'" y="'+topL+'" width="'+pw+'" height="'+ph+'" fill="#fff" stroke="'+C.frame+'"/>';
+
+  [0, 25, 50, 75, 100].forEach(function(v){
+    var yy = YU(v);
+    svg += '<line x1="'+Lm+'" y1="'+fx(yy)+'" x2="'+(Lm+5)+'" y2="'+fx(yy)+'" stroke="'+C.frame+'"/>' + svgText(Lm - 7, yy + 4, v + '%', { an:'end', fs:11 });
+  });
+  [0, 1250, 2500, 3750, 5000].forEach(function(v){
+    var yy = YL(v);
+    svg += '<line x1="'+(Lm+pw-5)+'" y1="'+fx(yy)+'" x2="'+(Lm+pw)+'" y2="'+fx(yy)+'" stroke="'+C.frame+'"/>' + svgText(Lm + pw + 7, yy + 4, String(v), { fs:11 });
+  });
+  svg += '<g transform="rotate(-90 12 '+fx((topU+botU)/2)+')">' + svgText(12, (topU+botU)/2, 'Median residual (%)', { an:'middle', fs:11, w:700, fill:C.blue }) + '</g>';
+  svg += '<g transform="rotate(90 '+(W-12)+' '+fx((topL+botL)/2)+')">' + svgText(W-12, (topL+botL)/2, 'Uncovered batches (n)', { an:'middle', fs:11, w:700, fill:C.red }) + '</g>';
+
+  var pU = '', pL = '', pU5 = '', pL5 = '', j;
+  for (j = 0; j < WD.eta.length; j++){
+    var xx = fx(X(WD.eta[j]));
+    pU += xx + ',' + fx(YU(mean[j])) + ' ';
+    pL += xx + ',' + fx(YL(unc[j])) + ' ';
+    pU5 += xx + ',' + fx(YU(baseCurve.mean[j])) + ' ';
+    pL5 += xx + ',' + fx(YL(baseCurve.unc[j])) + ' ';
+  }
+  if (Math.abs(SIM.beta - 5.0) > 1e-4){
+    svg += '<polyline points="'+pU5+'" fill="none" stroke="#9aa7b6" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.72"/>';
+    svg += '<polyline points="'+pL5+'" fill="none" stroke="#c99b9b" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.72"/>';
+  }
+  svg += '<polyline points="'+pU+'" fill="none" stroke="'+C.blue+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+  svg += '<polyline points="'+pL+'" fill="none" stroke="'+C.red+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+
+  /* 仅当仿真结束（Batch finished）时，才在权衡图上标出本批次实际需要的 η_req */
+  if (etaReqIfDone !== null && Number.isFinite(etaReqIfDone)){
+    var xReq = X(Math.max(1.00, Math.min(2.00, etaReqIfDone)));
+    svg += '<line x1="'+fx(xReq)+'" y1="'+topU+'" x2="'+fx(xReq)+'" y2="'+botL+'" stroke="'+C.orange+'" stroke-width="1.8" stroke-dasharray="4 3"/>';
+    var reqAn = xReq > Lm + pw*0.55 ? 'end' : 'start', reqDx = reqAn === 'end' ? -6 : 6;
+    svg += svgText(xReq + reqDx, topL + 15, 'This batch needed η = ' + etaReqIfDone.toFixed(2), { an:reqAn, fs:11.5, w:700, fill:'#b5650d', halo:true });
+  }
+
+  var xb = X(eb), xc = X(WD.eta[jc]);
+  var bLeft = xb > Lm + pw*0.68, cLeft = xc > Lm + pw*0.68;
+  if (hasCur && Math.abs(xc - xb) < 110){
+    if (xc >= xb){ bLeft = (xb - Lm > 85); cLeft = (Lm + pw - xc < 85); }
+    else { cLeft = (xc - Lm > 85); bLeft = (Lm + pw - xb < 85); }
+  }
+  var bAn = bLeft ? 'end' : 'start', bDx = bLeft ? -9 : 9;
+  svg += '<line x1="'+fx(xb)+'" y1="'+topU+'" x2="'+fx(xb)+'" y2="'+botL+'" stroke="#9aa7b6" stroke-width="1.5" stroke-dasharray="5 4"/>';
+  svg += '<circle cx="'+fx(xb)+'" cy="'+fx(YU(mean[jb]))+'" r="4.8" fill="'+C.blue+'" stroke="#fff" stroke-width="1.8"/>';
+  svg += svgText(xb + bDx, YU(mean[jb]) - 8, mean[jb].toFixed(1) + '%', { an:bAn, fs:11.5, w:700, fill:hasCur?'#6882a6':C.blue, halo:true });
+  svg += '<circle cx="'+fx(xb)+'" cy="'+fx(YL(unc[jb]))+'" r="4.8" fill="'+C.red+'" stroke="#fff" stroke-width="1.8"/>';
+  svg += svgText(xb + bDx, Math.min(botL - 6, YL(unc[jb]) - 7), unc[jb] + ' unc', { an:bAn, fs:11.5, w:700, fill:hasCur?'#b56e6e':C.red, halo:true });
+
+  if (hasCur){
+    var cAn = cLeft ? 'end' : 'start', cDx = cLeft ? -9 : 9;
+    svg += '<line x1="'+fx(xc)+'" y1="'+topU+'" x2="'+fx(xc)+'" y2="'+botL+'" stroke="#152436" stroke-width="1.7"/>';
+    svg += '<circle cx="'+fx(xc)+'" cy="'+fx(YU(mean[jc]))+'" r="5.2" fill="#fff" stroke="'+C.blue+'" stroke-width="2.3"/>';
+    svg += svgText(xc + cDx, YU(mean[jc]) - 8, mean[jc].toFixed(1) + '%', { an:cAn, fs:12, w:800, fill:C.blue, halo:true });
+    svg += '<circle cx="'+fx(xc)+'" cy="'+fx(YL(unc[jc]))+'" r="5.2" fill="#fff" stroke="'+C.red+'" stroke-width="2.3"/>';
+    svg += svgText(xc + cDx, Math.min(botL - 6, YL(unc[jc]) - 7), unc[jc] + ' unc', { an:cAn, fs:12, w:800, fill:C.red, halo:true });
+  }
+
+  var topLbl = hasCur ? ('Selected η = ' + WD.eta[jc].toFixed(2)) : ('Recommended η = ' + eb.toFixed(2));
+  var pillW = tfW(topLbl, 11.5) + 16, pillX = Math.max(Lm, Math.min(Lm + pw - pillW, (hasCur ? xc : xb) - pillW/2));
+  svg += '<rect x="'+fx(pillX)+'" y="3" width="'+fx(pillW)+'" height="20" rx="10" fill="'+(hasCur?'#152436':'#e3f1ea')+'"/>'
+    + svgText(pillX + pillW/2, 17, topLbl, { an:'middle', fs:11.5, w:700, fill:hasCur?'#fff':C.ok });
+
+  [1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0].forEach(function(e){
+    var xx = X(e);
+    svg += '<line x1="'+fx(xx)+'" y1="'+botU+'" x2="'+fx(xx)+'" y2="'+(botU+4.5)+'" stroke="'+C.frame+'"/>';
+    svg += svgText(xx, botU + 13.5, e.toFixed(1), { an:'middle', fs:11, halo:true });
+  });
+  svg += svgText(Lm + pw/2, H - 4, 'Safety factor η' + (Math.abs(SIM.beta - 5.0) > 1e-4 ? '  (dashed curve: baseline β = 5.0)' : ''), { an:'middle', fs:11.5, fill:'#5f7085' });
+  svg += '</svg>';
+  box.innerHTML = svg;
+
+  var cov5k = ((5000 - unc[jc])/5000*100).toFixed(1);
+  var covCnt = (5000 - unc[jc]).toLocaleString('en-US');
+  $('tf-mini-foot').innerHTML =
+    '<span>At η = <b>' + WD.eta[jc].toFixed(2) + '</b> (β = ' + SIM.beta.toFixed(1) + '): covers <b>' + cov5k + '%</b> (' + covCnt + ' / 5,000)</span>'
+    + '<span>Median relative residual: <b>' + mean[jc].toFixed(1) + '%</b></span>';
+  var dcSum = $('dc-summary');
+  if (dcSum){
+    var covRec = ((5000 - unc[jb])/5000*100).toFixed(1);
+    var sumHtml = '<div class="dc-summary-row">'
+      + '<span class="' + (hasCur ? 'tag-cur' : 'tag-def') + '">' + (hasCur ? ('Selected η = ' + WD.eta[jc].toFixed(2)) : ('Recommended η = ' + eb.toFixed(2))) + '</span>'
+      + '<span>5,000-batch coverage: <b>' + cov5k + '%</b> (' + unc[jc] + ' short) · residual <b>' + mean[jc].toFixed(1) + '%</b></span>'
+      + '</div>';
+    if (hasCur){
+      sumHtml += '<div class="dc-summary-row" style="opacity:.84">'
+        + '<span class="tag-def">Recommended η = ' + eb.toFixed(2) + '</span>'
+        + '<span>5,000-batch coverage: <b>' + covRec + '%</b> (' + unc[jb] + ' short) · residual <b>' + mean[jb].toFixed(1) + '%</b></span>'
+        + '</div>';
+    } else {
+      var medD = curve.medDelay !== undefined ? ('+' + curve.medDelay.toFixed(1) + ' min') : '—';
+      sumHtml += '<div class="dc-summary-row">'
+        + '<span>Arrival setting: <b>β = ' + SIM.beta.toFixed(1) + '</b> (late arrivals <b>' + (lateProb(SIM.beta)*100).toFixed(1) + '%</b>)</span>'
+        + '<span>Median batch delay: <b>' + medD + '</b></span>'
+        + '</div>';
+    }
+    dcSum.innerHTML = sumHtml;
+  }
+}
+
+/* ===== 动态现场与逐例甘特图 ===== */
+function simStates(run, nowT, live){
+  var n = run.n, F = 1e-6, where = [], hidden = [], pend = [], wait = [], done = [], serve = -1, i, w;
+  var doneValid = 0, doneShort = 0;
+  for (i = 0; i < n; i++){
+    if (!live || run.arrival[i] > nowT + F) w = 'pend';
+    else if (nowT + F >= run.tInj[i] + run.tau[i]) w = 'done';
+    else if (run.tInj[i] <= nowT + F) w = 'serve';
+    else w = 'wait';
+    where[i] = w;
+    if (w === 'pend') pend.push(i);
+    else if (w === 'wait') wait.push(i);
+    else if (w === 'done'){
+      done.push(i);
+      if (run.isShortPat && run.isShortPat[i]) doneShort++;
+      else doneValid++;
+    }
+    else serve = i;
+  }
+  done.sort(function(a, b){ return (run.tInj[a] + run.tau[a]) - (run.tInj[b] + run.tau[b]) || a - b; });
+  for (i = 0; i < n; i++){
+    hidden[i] = (where[i] === 'pend' && pend.indexOf(i) >= 8) || (where[i] === 'wait' && wait.indexOf(i) >= 10);
+  }
+  return { where:where, hidden:hidden, pend:pend, wait:wait, done:done, doneValid:doneValid, doneShort:doneShort, serve:serve };
+}
+function simTargets(st){
+  var tg = [], put = function(list, x0, y, colPitch, perRow, cap, rowPitch){
+    var k, kk, col, row, rp = rowPitch || colPitch;
+    for (k = 0; k < list.length; k++){
+      kk = Math.min(k, cap - 1);
+      col = perRow ? kk % perRow : kk; row = perRow ? Math.floor(kk/perRow) : 0;
+      tg[list[k]] = { x:x0 + col*colPitch, y:y + row*rp };
+    }
+  };
+  put(st.pend, 27, 106, 27, 0, 8, 27);
+  put(st.wait, 26.5, 170, 27.5, 0, 10, 27.5);
+  /* 最多 N = 40 例患者：每行 10 个，最多 4 排完整展示全部已完成序号，绝不截断 */
+  put(st.done, 26.5, 384, 29.6, 10, 40, 25);
+  if (st.serve >= 0) tg[st.serve] = { x:62, y:280 };
+  return tg;
+}
+function simPlace(nowMs, snap){
+  var run = SIM.run, tg = SIM.tg, i;
+  if (!SIM.pos || SIM.pos.length !== run.n){
+    SIM.pos = tg.map(function(p){ return { x:p.x, y:p.y, r:11 }; });
+    SIM.posMs = nowMs;
+    return 0;
+  }
+  var dt = Math.min(0.1, Math.max(0, (nowMs - SIM.posMs)/1000)), k = snap ? 1 : 1 - Math.exp(-dt/0.085), far = 0;
+  for (i = 0; i < run.n; i++){
+    SIM.pos[i].x += (tg[i].x - SIM.pos[i].x)*k;
+    SIM.pos[i].y += (tg[i].y - SIM.pos[i].y)*k;
+    SIM.pos[i].r += ((i === SIM.st.serve ? 30 : 11) - SIM.pos[i].r)*k;
+    far = Math.max(far, Math.abs(tg[i].x - SIM.pos[i].x), Math.abs(tg[i].y - SIM.pos[i].y));
+  }
+  SIM.posMs = nowMs;
+  return far;
+}
+function simVial(run, nowT, live){
+  var L0 = run.load, out = { L0:L0, now:L0, calT0:L0, gap:0, pts:[], short:false };
+  if (!(Number.isFinite(L0) && L0 > 0)) return out;
+  var lam = run.lam, R = L0 - SIM.base.qc, tPrev = 0, k;
+  var put = function(t, r){ out.pts.push([t, Math.max(0, r*Math.exp(-lam*t))]); };
+  put(0, L0); put(0, R);
+  out.calT0 = R;
+  if (live && nowT > 0){
+    run.events.forEach(function(e2){
+      if (e2.start > nowT + 1e-6) return;
+      for (k = 1; k <= 4; k++) put(tPrev + (e2.start - tPrev)*k/4, R);
+      R -= run.act[e2.i]*Math.exp(lam*e2.start);
+      tPrev = e2.start;
+      put(tPrev, R);
+    });
+    for (k = 1; k <= 4; k++) put(tPrev + (nowT - tPrev)*k/4, R);
+    out.calT0 = R;
+    out.now = Math.max(0, R*Math.exp(-lam*nowT));
+    out.short = R < -1e-9;
+    out.gap = Math.max(0, -R);
+  }
+  return out;
+}
+function simStationLines(run, nowT, live, st){
+  var F = 1e-6, out = [], i, t0 = SIM_DEMO_T0;
+  if (!live){
+    out.push([ 'Waiting to start', '#5f7085', 700, 13 ]);
+    out.push([ 'Patient #1 is due at ' + fmtClock(t0 + run.plan[0]), '#5f7085', 400, 12 ]);
+  }
+  else if (st.serve < 0){
+    var nxt = -1;
+    for (i = 0; i < run.n; i++) if (run.arrival[i] > nowT + F){ nxt = i; break; }
+    out.push([ 'Idle', '#5f7085', 700, 13 ]);
+    out.push([ nxt >= 0 ? ('Waiting for #' + (nxt + 1) + ' (due ' + fmtClock(t0 + run.plan[nxt]) + ')') : 'All patients processed', '#5f7085', 400, 12 ]);
+  }
+  else {
+    var i2 = st.serve, tau = run.tau[i2], used = Math.max(0, Math.min(nowT, run.tInj[i2] + tau) - run.tInj[i2]);
+    var diff = tau - run.planTau, d = run.tInj[i2] - run.plan[i2], ad = Math.abs(d), af = Math.abs(diff);
+    var isShortCur = run.isShortPat && run.isShortPat[i2];
+    out.push([ 'Injecting #' + (i2 + 1) + (isShortCur ? ' (shortfall)' : ''), isShortCur ? '#b3261e' : '#17539e', 700, 13 ]);
+    out.push([ used.toFixed(1) + ' / ' + tau.toFixed(1) + ' min done', '#152436', 400, 12.5 ]);
+    if (isShortCur){
+      out.push([ 'Insufficient vial activity for #' + (i2 + 1), '#b3261e', 700, 11.5 ]);
+    }
+    out.push([ ad < 0.05 ? 'Started on schedule' : (ad.toFixed(1) + ' min ' + (d > 0 ? 'later' : 'earlier') + ' than planned'),
+               ad < 0.05 ? '#5f7085' : (d > 0 ? '#c26a0c' : '#0c7a55'), 600, 11.5 ]);
+    out.push([ af < 0.05 ? 'Duration as planned' : (af.toFixed(1) + ' min ' + (diff > 0 ? 'longer' : 'shorter') + ' than planned'),
+               af < 0.05 ? '#5f7085' : (diff > 0 ? '#c26a0c' : '#0c7a55'), 600, 11.5 ]);
+    if (!isShortCur && af >= 0.05) out.push([ diff > 0 ? '→ later patients are delayed' : '→ earlier delays are absorbed', diff > 0 ? '#c26a0c' : '#0c7a55', 400, 11.5 ]);
+  }
+  return out;
+}
+
+function simScene(run, nowT, live, st, vial){
+  var i, F = 1e-6, t0 = SIM_DEMO_T0, finished = live && nowT >= run.tEnd - F;
+  var COL = { early:'#1e9e5a', ontime:'#8fa3bd', late:'#d9821b' };
+  var svg = '<svg viewBox="0 0 '+SC.W+' '+SC.H+'" xmlns="http://www.w3.org/2000/svg" role="img">';
+  svg += svgText(14, 41, fmtClock(t0 + nowT), { fs:30, w:800, fill:'#17539e' });
+  svg += svgText(14, 59, esc(live ? (Math.round(nowT) + ' min after loading') : 'Loading time'), { fs:11.5 });
+  var ph = !live ? ['#eef2f8', '#5f7085'] : (finished ? (vial.short ? ['#fdecea', '#b3261e'] : ['#e3f1ea', '#0c7a55']) : ['#e3ecf8', '#17539e']);
+  var pt = !live ? 'Planning' : (finished ? (vial.short ? 'Shortfall' : 'Batch finished') : 'Executing'), pwd = tfW(pt, 12) + 18;
+  svg += '<rect x="'+fx(SC.W - 12 - pwd)+'" y="17" width="'+fx(pwd)+'" height="24" rx="12" fill="'+ph[0]+'"/>'
+    + svgText(SC.W - 12 - pwd/2, 33, pt, { an:'middle', w:700, fill:ph[1] });
+  if (st.pend.length) svg += svgText(14, 84, 'Not yet arrived (planned order)', { fs:11.5, w:700, fill:'#5f7085' });
+  if (st.pend.length > 8) svg += svgText(27 + 8*27 + 4, 110, (st.pend.length - 8) + ' more', { fs:11 });
+  svg += '<rect x="10" y="122" width="300" height="80" rx="12" fill="#fff" stroke="'+(st.wait.length ? '#f0c9a2' : '#e2e8f1')+'"/>';
+  svg += svgText(20, 141, 'Waiting area · ' + st.wait.length + (st.wait.length > 10 ? (' (' + (st.wait.length - 10) + ' more)') : ''), { fs:11.5, w:700, fill:st.wait.length ? '#b5650d' : '#5f7085' });
+  if (!st.wait.length) svg += svgText(160, 174, 'empty', { an:'middle', fs:12, fill:'#b3bfcd' });
+  var busy = st.serve >= 0;
+  var busyShort = busy && run.isShortPat && run.isShortPat[st.serve];
+  svg += '<rect x="10" y="212" width="300" height="130" rx="12" fill="'+(busy ? (busyShort ? '#fdf3f2' : '#eef4fb') : '#f7f9fc')+'" stroke="'+(busy ? (busyShort ? '#e59a94' : '#9db6d8') : '#e2e8f1')+'"/>';
+  svg += '<circle cx="62" cy="280" r="38" fill="#fff" stroke="#e6ecf4" stroke-width="6"/>';
+  if (busy){
+    var pr = Math.max(0, Math.min(1, (nowT - run.tInj[st.serve])/run.tau[st.serve])), cc = 2*Math.PI*38;
+    svg += '<circle cx="62" cy="280" r="38" fill="none" stroke="'+(busyShort ? '#c62828' : '#17539e')+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+fx(pr*cc)+' '+fx(cc)+'" transform="rotate(-90 62 280)"/>';
+  }
+  var L = simStationLines(run, nowT, live, st);
+  for (i = 0; i < L.length; i++) svg += svgText(116, 238 + i*19, esc(L[i][0]), { fs:L[i][3], w:L[i][2], fill:L[i][1] });
+
+  /* 已完成注射区域：活度充足计入 Completed 数，活度不足患者继续展示但序号标红 */
+  var doneTxt = 'Completed ' + st.doneValid + ' / ' + run.n + ' (execution order)';
+  svg += svgText(14, 364, doneTxt, { fs:11.5, w:700, fill:st.doneShort > 0 ? '#b3261e' : '#5f7085' });
+  if (st.doneShort > 0){
+    svg += svgText(SC.W - 14, 364, st.doneShort + ' shortfall (red)', { an:'end', fs:11, w:700, fill:'#b3261e' });
+  }
+
+  /* 药瓶状态框（下移至 y=478，为上方 4 排共 40 个患者圆圈留出完整空间） */
+  var vy = 478;
+  var L0 = vial.L0, has = Number.isFinite(L0) && L0 > 0, lv = has ? Math.max(0, Math.min(1, vial.now/L0)) : 0, isShort = vial.short;
+  svg += '<rect x="10" y="'+vy+'" width="300" height="100" rx="12" fill="#fff" stroke="'+(isShort ? '#e9b4b0' : '#e2e8f1')+'"/>';
+  svg += '<rect x="28" y="'+(vy+14)+'" width="28" height="8" rx="2" fill="#93a7c0"/><rect x="33" y="'+(vy+22)+'" width="18" height="8" fill="#dfe6ef"/>';
+  svg += '<defs><clipPath id="sim-vial"><rect x="23" y="'+(vy+30)+'" width="38" height="56" rx="6"/></clipPath></defs>';
+  svg += '<rect x="22" y="'+(vy+29)+'" width="40" height="58" rx="7" fill="#f4f7fb"/>';
+  if (lv > 0) svg += '<rect x="22" y="'+fx(vy + 86 - lv*56)+'" width="40" height="'+fx(lv*56 + 1)+'" fill="#7fa9dc" clip-path="url(#sim-vial)"/>';
+  svg += '<rect x="22" y="'+(vy+29)+'" width="40" height="58" rx="7" fill="none" stroke="'+(isShort ? '#d98b84' : '#b9c6d6')+'"/>'
+    + '<rect x="29" y="'+(vy+46)+'" width="26" height="20" rx="2" fill="#fff" stroke="#d5dde8"/>'
+    + '<line x1="33" y1="'+(vy+53)+'" x2="51" y2="'+(vy+53)+'" stroke="#cfd9e6"/><line x1="33" y1="'+(vy+59)+'" x2="45" y2="'+(vy+59)+'" stroke="#cfd9e6"/>';
+  var vt = fmtAct(isShort ? vial.gap : (live ? vial.now : L0)), vcol = isShort ? '#b3261e' : '#17539e';
+  svg += svgText(76, vy + 22, isShort ? 'Shortfall (at 07:30)' : 'Activity left in vial', { fs:11.5, w:700, fill:'#5f7085' });
+  svg += svgText(76, vy + 47, vt, { fs:19.5, w:800, fill:vcol }) + svgText(76 + tfW(vt, 19.5) + 4, vy + 47, esc(ACT_UNIT), { fs:11.5 });
+  if (live && !isShort){
+    svg += svgText(76, vy + 64, '= ' + fmtAct(Math.max(0, vial.calT0)) + ' ' + ACT_UNIT + ' at 07:30', { fs:10.5, w:600, fill:'#5f7085' });
+    svg += svgText(76, vy + 80, 'Loaded ' + fmtAct(L0) + ' ' + ACT_UNIT, { fs:10.5, fill:'#8b99ab' });
+  } else {
+    svg += svgText(76, vy + 68, 'Loaded ' + fmtAct(L0) + ' ' + ACT_UNIT, { fs:11, fill:'#8b99ab' });
+  }
+  var sx = 196, sy = vy + 16, sw = 104, sh = 68, lastPt = vial.pts[vial.pts.length - 1];
+  svg += '<rect x="'+sx+'" y="'+sy+'" width="'+sw+'" height="'+sh+'" rx="6" fill="#fbfcfe" stroke="#eef2f7"/>';
+  if (lastPt && has){
+    var VX = function(tt){ return sx + 3 + Math.max(0, Math.min(1, tt/run.tEnd))*(sw - 6); };
+    var VY = function(y){ return sy + 3 + (L0 - y)/L0*(sh - 6); };
+    svg += '<polyline points="'+vial.pts.map(function(p){ return fx(VX(p[0])) + ',' + fx(VY(p[1])); }).join(' ')
+      +'" fill="none" stroke="'+vcol+'" stroke-width="1.6" stroke-linejoin="round"/>'
+      + '<circle cx="'+fx(VX(lastPt[0]))+'" cy="'+fx(VY(lastPt[1]))+'" r="2.8" fill="'+vcol+'" stroke="#fff" stroke-width="1.2"/>';
+  }
+
+  for (i = 0; i < run.n; i++){
+    if (st.hidden[i]) continue;
+    var p = SIM.pos[i], wh = st.where[i], fill, extra = '', num = '#fff', fs = Math.max(10, Math.min(15, 10.5 + (p.r - 11)*0.25));
+    if (wh === 'pend'){
+      var isOverdueNow = live && (nowT > run.plan[i] + F);
+      if (isOverdueNow){
+        fill = '#facc15';
+        extra = ' stroke="#d97706" stroke-width="1.8"';
+        num = '#713f12';
+      } else {
+        fill = '#fff';
+        extra = ' stroke="#b9c6d6" stroke-width="1.5" stroke-dasharray="3 2"';
+        num = '#8b99ab';
+      }
+    } else if ((wh === 'done' || wh === 'serve') && run.isShortPat && run.isShortPat[i]){
+      /* 活度不足的患者：继续展示在 Completed 区域，但圆圈边框与序号标红 */
+      fill = '#fdecea';
+      extra = ' stroke="#c62828" stroke-width="2"';
+      num = '#b3261e';
+    } else {
+      fill = COL[arrKind(run.delta[i])];
+      num = '#fff';
+    }
+    svg += '<circle cx="'+fx(p.x)+'" cy="'+fx(p.y)+'" r="'+fx(p.r)+'" fill="'+fill+'"'+extra+'/>'
+      + svgText(p.x, p.y + fs*0.36, String(i + 1), { an:'middle', fs:fs, w:700, fill:num });
+  }
+  return svg + '</svg>';
+}
+
+function simGantt(run, nowT, live){
+  var n = run.n, i, F = 1e-6, t0 = SIM_DEMO_T0, tauBar = run.planTau;
+  var gw = $('sim-gantt').clientWidth, W = gw > 0 ? Math.max(SG.minW, Math.min(SG.W, Math.floor(gw))) : SG.W;
+  var RH = Math.max(24, (SC.H - SG.T - SG.B)/n), yB = SG.T + n*RH, s = Math.min(1, RH/34);
+  var tMin = 0, tMax = Math.max(run.tEnd, run.tPlanEnd + tauBar), pw = W - SG.Lm - SG.Rm, v;
+  for (i = 0; i < n; i++) tMin = Math.min(tMin, run.arrival[i]);
+  tMin = Math.floor(tMin) - 2;
+  tMax += (tMax - tMin)*0.2 + 2;
+  var X = function(tt){ return SG.Lm + (tt - tMin)/(tMax - tMin)*pw; };
+  var COL = { early:'#1e9e5a', ontime:'#8fa3bd', late:'#d9821b' };
+  var svg = '<svg viewBox="0 0 '+W+' '+fx(yB + SG.B)+'" xmlns="http://www.w3.org/2000/svg" role="img">';
+  var steps = [10, 15, 20, 30, 60, 120, 180, 240, 360], xs = steps[steps.length - 1], k;
+  for (k = 0; k < steps.length; k++) if ((tMax - tMin)/steps[k] <= 8){ xs = steps[k]; break; }
+  for (v = Math.ceil(tMin/xs - 1e-9)*xs; v <= tMax + 1e-9; v += xs){
+    svg += '<line x1="'+fx(X(v))+'" y1="26" x2="'+fx(X(v))+'" y2="'+fx(yB)+'" stroke="#e9eef5"/>'
+      + (X(v) < SG.Lm + 18 || X(v) > W - SG.Rm - 24 ? '' : svgText(X(v), 18, fmtClock(t0 + v), { an:'middle' }) + svgText(X(v), yB + 18, fmtClock(t0 + v), { an:'middle' }));
+  }
+  var pe = run.tPlanEnd, fin = live && nowT >= run.tEnd - F;
+  svg += '<line x1="'+fx(X(pe))+'" y1="'+SG.T+'" x2="'+fx(X(pe))+'" y2="'+fx(yB)+'" stroke="#b9c6d6" stroke-dasharray="4 4"/>';
+  function endLabel(x, y, str, o){
+    var w = tfW(str, 12) + 8, an = 'middle';
+    if (x - w/2 < SG.Lm) an = 'start';
+    else if (x + w/2 > W - SG.Rm) an = 'end';
+    return svgText(x + (an === 'start' ? 5 : (an === 'end' ? -5 : 0)), y, str, { an:an, halo:true, w:o && o.w, fill:o && o.fill });
+  }
+  svg += endLabel(X(pe), yB + 36, 'Last injection, planned ' + fmtClock(t0 + pe));
+  if (fin){
+    svg += '<line x1="'+fx(X(run.tRealEnd))+'" y1="'+SG.T+'" x2="'+fx(X(run.tRealEnd))+'" y2="'+fx(yB)+'" stroke="#d9821b" stroke-dasharray="4 4"/>';
+    svg += endLabel(X(run.tRealEnd), yB + 52, 'actual ' + fmtClock(t0 + run.tRealEnd) + ' (' + simSigned(run.tRealEnd - pe) + ' min)', { w:700, fill:'#b5650d' });
+  }
+  for (i = 0; i < n; i++){
+    var cy = SG.T + (i + 0.5)*RH, plan = run.plan[i], col = COL[arrKind(run.delta[i])];
+    var xa = X(run.arrival[i]), xp = X(plan);
+    var startedI = live && run.tInj[i] <= nowT + F;
+    var shortI = startedI && run.isShortPat && run.isShortPat[i];
+    if (i) svg += '<line x1="'+SG.Lm+'" y1="'+fx(cy - RH/2)+'" x2="'+(W - SG.Rm)+'" y2="'+fx(cy - RH/2)+'" stroke="#f1f5f9"/>';
+    svg += svgText(SG.Lm - 8, cy + 4.5*s + 1, '#' + (i + 1), { an:'end', fill:shortI ? '#b3261e' : '#8b99ab', w:shortI ? 700 : 400 });
+    svg += '<rect x="'+fx(xp + 1)+'" y="'+fx(cy - 0.5)+'" width="'+fx(Math.max(2, X(plan + tauBar) - xp - 2))+'" height="'+fx(15*s)+'" rx="4" fill="#eef2f8" stroke="#a9b8ca" stroke-width="1.1" stroke-dasharray="3 2"/>';
+    var ty = cy - 11*s;
+    svg += '<path d="M'+fx(xp - 4*s)+','+fx(ty - 5*s)+' L'+fx(xp + 4*s)+','+fx(ty - 5*s)+' L'+fx(xp)+','+fx(ty + s)+' Z" fill="#93a7c0"/>';
+    if (live && run.arrival[i] <= nowT + F){
+      svg += '<line x1="'+fx(xp)+'" y1="'+fx(cy - 6.5*s)+'" x2="'+fx(xa)+'" y2="'+fx(cy - 6.5*s)+'" stroke="'+col+'" stroke-width="1.3" stroke-dasharray="2 2" opacity=".7"/>'
+        + '<circle cx="'+fx(xa)+'" cy="'+fx(cy - 6.5*s)+'" r="'+fx(5.5*s)+'" fill="'+col+'" stroke="#fff" stroke-width="1.5"/>';
+    }
+    if (startedI){
+      var end = Math.min(nowT, run.tInj[i] + run.tau[i]), done = nowT + F >= run.tInj[i] + run.tau[i], d = run.tInj[i] - plan, ad = Math.abs(d);
+      var barFill = shortI ? (done ? '#eca5a0' : '#c62828') : (done ? '#b9cbe3' : '#17539e');
+      svg += '<rect x="'+fx(X(run.tInj[i]))+'" y="'+fx(cy - 0.5)+'" width="'+fx(Math.max(2, X(end) - X(run.tInj[i])))+'" height="'+fx(15*s)+'" rx="4" fill="'+barFill+'"/>'
+        + svgText(X(run.tInj[i] + run.tau[i]) + 6, cy + 11*s, ad < 0.05 ? '0' : simSigned(d, 1),
+            { fs:Math.max(10, 11.5*s), w:700, fill:ad < 0.05 ? '#a3afbe' : (d > 0 ? '#c26a0c' : '#0c7a55') });
+    }
+  }
+  var xc = X(nowT);
+  svg += '<line x1="'+fx(xc)+'" y1="30" x2="'+fx(xc)+'" y2="'+fx(yB)+'" stroke="#5f7085" stroke-width="1.4"/>'
+    + '<path d="M'+fx(xc - 5)+',23 L'+fx(xc + 5)+',23 L'+fx(xc)+',31 Z" fill="#5f7085"/>';
+  if (!live) svg += svgText(SG.Lm + pw/2, SG.T + n*RH/2 + 5, 'Click “Play” or “Next event” to start', { an:'middle', fs:14, fill:'#8b99ab', halo:true });
+  return svg + '</svg>';
+}
+
+function renderWalkthrough(nowMs){
+  nowMs = nowMs || performance.now();
+  var run = SIM.run, nowT = SIM.t, live = SIM.started, i, F = 1e-6;
+  if (!run) return;
+  var finished = live && (nowT >= run.tEnd - F);
+
+  $('sim-sub-info').textContent = run.n + ' patients · planned interval ' + run.planTau.toFixed(1) + ' min';
+  var scrub = $('sim-scrub');
+  scrub.max = Math.ceil(run.tEnd);
+  if (document.activeElement !== scrub) scrub.value = nowT;
+  $('sim-scrub-lbl').textContent = fmtClock(SIM_DEMO_T0 + nowT) + ' (+' + Math.round(nowT) + ' min)';
+
+  $('sim-legend').innerHTML = '<span><i class="sw sw-plan"></i>Planned time</span>'
+    + '<span><i class="sw sw-overdue"></i>Overdue (not arrived)</span>'
+    + '<span><i class="sw sw-early"></i>Early</span><span><i class="sw sw-ontime"></i>On time (±1 min)</span><span><i class="sw sw-late"></i>Late</span>'
+    + '<span><i class="sw sw-short"></i>Shortfall (insufficient activity)</span>'
+    + '<span><i class="sw sw-ghost"></i>Planned injection</span><span><i class="sw sw-bar"></i>Actual injection</span>'
+    + '<span><b>+8.5</b> Injection delay (min)</span>';
+  $('sim-play').textContent = SIM.playing ? 'Pause' : (finished ? 'Replay' : 'Play');
+
+  var st = simStates(run, nowT, live), vial = simVial(run, nowT, live);
+  SIM.st = st; SIM.tg = simTargets(st);
+  SIM.far = simPlace(nowMs, false);
+  $('sim-scene').innerHTML = simScene(run, nowT, live, st, vial);
+  $('sim-gantt').innerHTML = simGantt(run, nowT, live);
+
+  var lastStart = -Infinity, lag = 0;
+  if (live) for (i = 0; i < run.n; i++) if (run.tInj[i] <= nowT + F && run.tInj[i] >= lastStart){ lastStart = run.tInj[i]; lag = run.tInj[i] - run.plan[i]; }
+  function stat(k, val, cls){ return '<div class="sim-stat"><div class="k">'+esc(k)+'</div><div class="v'+(cls ? ' ' + cls : '')+'">'+val+'</div></div>'; }
+  var lagCls = Math.abs(lag) < 0.05 ? '' : (lag > 0 ? 'late' : 'early');
+  var lagTxt = !live || lastStart === -Infinity ? 'on schedule' : (Math.abs(lag) < 0.05 ? 'on schedule' : (Math.abs(lag).toFixed(1) + ' min ' + (lag > 0 ? 'late' : 'early')));
+  var compHtml = st.doneValid + ' / ' + run.n + (st.doneShort > 0 ? (' <span style="font-size:12px;font-weight:700;color:var(--err)">(' + st.doneShort + ' short)</span>') : '');
+  $('sim-stats').innerHTML =
+    stat('Latest injection delay', esc(lagTxt), lagCls)
+    + stat('Injections completed', compHtml, st.doneShort > 0 ? 'short' : '')
+    + stat('Waiting', String(st.wait.length), '')
+    + stat(vial.short ? 'Shortfall (at 07:30)' : 'Activity left in vial', fmtAct(vial.short ? vial.gap : (live ? vial.now : vial.L0)) + ' <span style="font-size:12px;font-weight:600">' + esc(ACT_UNIT) + '</span>', vial.short ? 'short' : '')
+    + stat('Loaded activity', fmtAct(run.load) + ' <span style="font-size:12px;font-weight:600">' + esc(ACT_UNIT) + '</span>', '');
+
+  renderDecisionAndTradeoff(finished);
+  renderOutcomeCard(run, finished);
+}
+
+/* ===== 仅在演示结束后（finished === true）才显示的实际执行需求与最终覆盖结果卡片 ===== */
+function renderOutcomeCard(run, finished){
+  var box = $('outcome-card');
+  if (!box) return;
+  if (!finished){
+    box.style.display = 'none';
+    return;
+  }
+  box.style.display = '';
+  var isShort = run.load < run.need - 1e-6;
+  box.classList.toggle('short', isShort);
+  var diffAtT0 = run.load - run.need;
+  var relPct = (diffAtT0 / run.need * 100);
+  var extraDelayPct = ((run.need - run.planBaseWithQC) / run.planBaseWithQC * 100);
+  var shortCount = run.n - run.coveredCount;
+
+  box.innerHTML =
+    '<div class="oc-head">'
+    + '<div class="oc-title"><span>Batch Execution Summary (Revealed at Batch Completion)</span>'
+    + '<span class="oc-badge">' + (isShort ? ('Shortfall ✗ · Vial depleted at #' + run.shortAtPatient + ' (' + run.coveredCount + '/' + run.n + ' covered, ' + shortCount + ' short)') : ('Covered ✓ · All ' + run.n + ' patients injected')) + '</span></div>'
+    + '</div>'
+    + '<div class="oc-grid">'
+    + '<div class="oc-box"><div class="ok-lbl">Actual execution demand (at 07:30)</div><div class="ok-val">' + fmtAct(run.need) + ' ' + ACT_UNIT + '</div><div class="ok-sub">' + simSigned(extraDelayPct, 1) + '% vs. on-time plan (' + fmtAct(run.planBaseWithQC) + ' ' + ACT_UNIT + ') · min η needed = <b>' + run.reqEta.toFixed(2) + '</b></div></div>'
+    + '<div class="oc-box"><div class="ok-lbl">Loaded activity vs. Actual demand (at 07:30)</div><div class="ok-val" style="color:'+(isShort?'var(--err)':'var(--ok)')+'">' + simSigned(diffAtT0/uFactor(), uDec()) + ' ' + ACT_UNIT + ' (' + simSigned(relPct, 1) + '%)</div><div class="ok-sub">Loaded ' + fmtAct(run.load) + ' ' + ACT_UNIT + ' (η = ' + run.effEta.toFixed(2) + ')</div></div>'
+    + '<div class="oc-box"><div class="ok-lbl">Vial status at finish (' + fmtClock(SIM_DEMO_T0 + run.tEnd) + ')</div>'
+    + '<div class="ok-val" style="color:'+(isShort?'var(--err)':'var(--primary)')+'">' + (isShort ? ('Depleted at patient #' + run.shortAtPatient) : (fmtAct(run.endVialNow) + ' ' + ACT_UNIT + ' remaining')) + '</div>'
+    + '<div class="ok-cal">' + (isShort
+        ? ('Shortfall calibrated to loading time (07:30): ' + simSigned(diffAtT0/uFactor(), uDec()) + ' ' + ACT_UNIT)
+        : ('Calibrated to loading time (07:30): +' + fmtAct(run.endVialT0) + ' ' + ACT_UNIT)) + '</div>'
+    + '<div class="ok-sub">Mean injection delay: ' + simSigned(run.meanDelay, 1) + ' min (max ' + simSigned(run.maxDelay, 1) + ' min)</div></div>'
+    + '</div>';
+}
+
+function simRenderAll(nowMs){
+  var raw = coeffRaw();
+  $('fb-coeff').textContent = String(raw);
+  $('fb-eg').textContent = fmt(raw*70, uDec());
+  var epsEl = $('set-eps');
+  epsEl.style.width = Math.max(88, 44 + String(epsEl.value).length * 8.5) + 'px';
+  renderCovCard();
+  renderWeightChart();
+  renderArrivalChart();
+  renderWalkthrough(nowMs);
+}
+
+/* ===== 动画播放与单步推进 ===== */
+function simToggle(){
+  if (!SIM.run) return;
+  if (SIM.playing){ simStop(); renderWalkthrough(); return; }
+  if (SIM.t >= SIM.run.tEnd - 1e-6){ SIM.t = 0; SIM.pos = null; }
+  SIM.started = true;
+  SIM.playing = true;
+  SIM.last = performance.now();
+  SIM.lastDraw = 0;
+  renderWalkthrough();
+  SIM.raf = requestAnimationFrame(simTick);
+}
+function simTick(ts){
+  if (!SIM.playing) return;
+  var dt = Math.min(0.1, Math.max(0, (ts - SIM.last)/1000));
+  SIM.last = ts;
+  SIM.t = Math.min(SIM.run.tEnd, SIM.t + dt*SIM_RATE*SIM.speed);
+  if (SIM.t >= SIM.run.tEnd - 1e-6){ simStop(); SIM.t = SIM.run.tEnd; }
+  if (ts - SIM.lastDraw >= 32 || !SIM.playing){ SIM.lastDraw = ts; renderWalkthrough(ts); }
+  if (SIM.playing) SIM.raf = requestAnimationFrame(simTick);
+}
+function simStep(){
+  if (!SIM.run) return;
+  simStop();
+  if (SIM.t >= SIM.run.tEnd - 1e-6){ SIM.t = 0; SIM.pos = null; }
+  else {
+    var next = Infinity, k;
+    for (k = 0; k < SIM.run.ev.length; k++) if (SIM.run.ev[k].t > SIM.t + 1e-6){ next = SIM.run.ev[k].t; break; }
+    SIM.t = Math.min(next, SIM.run.tEnd);
+  }
+  SIM.started = true;
+  renderWalkthrough();
+  SIM.easeN = 0;
+  clearTimeout(SIM.tm);
+  SIM.tm = setTimeout(simSettle, 16);
+}
+function simSettle(){
+  if (SIM.playing) return;
+  renderWalkthrough();
+  if (SIM.far > 0.4 && SIM.easeN++ < 120) SIM.tm = setTimeout(simSettle, 16);
+}
+
+/* ===== 初始化与事件绑定 ===== */
+function initHeader(){
+  var isoHtml = '';
+  ISOTOPES.forEach(function(it){
+    isoHtml += '<option value="'+it[0]+'"'+(it[0]==='F-18'?' selected':'')+'>'+it[0]+'</option>';
+  });
+  $('set-isotope').innerHTML = isoHtml;
+  var uHtml = '';
+  ACT_UNITS.forEach(function(u){
+    uHtml += '<option value="'+u[0]+'"'+(u[0]===ACT_UNIT?' selected':'')+'>'+u[0]+'</option>';
+  });
+  $('set-unit').innerHTML = uHtml;
+  syncUnitInputs(null, ACT_UNIT);
+}
+
+function syncUnitInputs(oldF, newU){
+  ACT_UNIT = newU;
+  localStorage.setItem('fdg-unit', ACT_UNIT);
+  var f = uFactor();
+  if (oldF === null){
+    $('set-coeff').value = ACT_UNIT === 'mCi' ? '0.11' : (ACT_UNIT === 'MBq' ? String(WD.coef) : (WD.coef/f).toFixed(3));
+    $('set-eps').value = ACT_UNIT === 'mCi' ? '2.85' : (ACT_UNIT === 'MBq' ? String(WD.eps0) : (WD.eps0/f).toFixed(2));
+  } else {
+    ['set-coeff','set-eps'].forEach(function(id){
+      var v = toNum($(id).value);
+      if (Number.isFinite(v)) $(id).value = +(v * oldF / f).toFixed(2);
+    });
+  }
+  document.querySelectorAll('.u-act').forEach(function(el){ el.textContent = ACT_UNIT; });
+  document.querySelectorAll('.u-coeff').forEach(function(el){ el.textContent = ACT_UNIT + '/kg'; });
+  $('hl-inline').textContent = 'Half-life: ' + halfLifeMin().toFixed(2) + ' min';
+}
+
+$('set-unit').addEventListener('change', function(){
+  var oldF = uFactor();
+  syncUnitInputs(oldF, this.value);
+  simRecompute(false);
+});
+$('set-isotope').addEventListener('change', function(){
+  $('hl-inline').textContent = 'Half-life: ' + halfLifeMin().toFixed(2) + ' min';
+  simRecompute(false);
+});
+['set-coeff','set-eps'].forEach(function(id){
+  $(id).addEventListener('input', function(){
+    simRecompute(false);
+  });
+});
+
+document.body.addEventListener('click', function(ev){
+  var el = ev.target;
+  var cv = el.closest && el.closest('#cov-seg [data-cov]');
+  if (cv){ setCov(cv.getAttribute('data-cov')); return; }
+  if (el.closest && el.closest('#cov-custom')){
+    if (COV.mode !== 'custom') setCov('custom', toNum($('cov-p').value));
+    return;
+  }
+});
+$('cov-p').addEventListener('input', function(){
+  var p = toNum(this.value);
+  if (p >= 50 && p <= 100) setCov('custom', p);
+});
+
+$('sim-N').addEventListener('input', function(){
+  var n = toNum(this.value);
+  if (n >= 6 && n <= 40 && n === Math.round(n)) simRandomBatch(n);
+});
+$('sim-tau').addEventListener('input', function(){
+  var v = toNum(this.value);
+  if (v >= 2 && v <= 60) simRecompute(false);
+});
+$('sim-redraw').addEventListener('click', function(){
+  var pool = WD.sim.nPool;
+  var curN = simN(), nextN = pick(pool), tries = 0;
+  while (nextN === curN && tries++ < 10) nextN = pick(pool);
+  simRandomBatch(nextN);
+  simToggle();
+});
+
+$('sim-beta').addEventListener('input', function(){
+  SIM.beta = toNum(this.value) || 5.0;
+  SIM.eta = builtinDesEta(SIM.beta);
+  SIM.manualLoadMBq = null;
+  simRecompute(false);
+});
+
+$('in-eta').addEventListener('input', function(){
+  var v = toNum(this.value);
+  if (Number.isFinite(v) && v >= 0.5 && v <= 3.0){
+    SIM.eta = v;
+    SIM.manualLoadMBq = null;
+    simRecompute(false);
+  }
+});
+$('in-load').addEventListener('input', function(){
+  var v = toNum(this.value);
+  if (Number.isFinite(v) && v >= 0){
+    SIM.manualLoadMBq = v * uFactor();
+    if (SIM.run && SIM.run.planEst > 0){
+      SIM.eta = Math.max(0.5, (SIM.manualLoadMBq - SIM.run.eps) / SIM.run.planEst);
+    }
+    simRecompute(false);
+  }
+});
+
+$('btn-set-rec').addEventListener('click', function(){
+  SIM.eta = builtinDesEta();
+  SIM.manualLoadMBq = null;
+  simRecompute(false);
+});
+$('btn-set-plan').addEventListener('click', function(){
+  SIM.eta = 1.00;
+  SIM.manualLoadMBq = null;
+  simRecompute(false);
+});
+
+/* 点击 5,000 批权衡图直接选定安全系数 η 并更新装药量 */
+$('chart-des-tf').addEventListener('click', function(ev){
+  var svg = this.querySelector('svg');
+  if (!svg || !DES_TFG) return;
+  var r = svg.getBoundingClientRect();
+  var x = (ev.clientX - r.left)/r.width * DES_TFG.W;
+  if (x >= DES_TFG.Lm && x <= DES_TFG.Lm + DES_TFG.pw){
+    var eg = DES_TFG.lo + (x - DES_TFG.Lm)/DES_TFG.pw * (DES_TFG.hi - DES_TFG.lo);
+    var k = Math.max(0, Math.min(WD.eta.length - 1, Math.round((eg - 1.00)/0.01)));
+    SIM.eta = WD.eta[k];
+    SIM.manualLoadMBq = null;
+    simRecompute(false);
+  }
+});
+
+$('sim-play').addEventListener('click', simToggle);
+$('sim-step').addEventListener('click', simStep);
+$('sim-skip').addEventListener('click', function(){
+  simStop();
+  if (SIM.run){ SIM.t = SIM.run.tEnd; SIM.started = true; SIM.pos = null; renderWalkthrough(); }
+});
+$('sim-reset').addEventListener('click', function(){
+  simStop();
+  if (SIM.run){ SIM.t = 0; SIM.started = false; SIM.pos = null; renderWalkthrough(); }
+});
+$('sim-scrub').addEventListener('input', function(){
+  simStop();
+  if (SIM.run){
+    SIM.t = Math.max(0, Math.min(SIM.run.tEnd, toNum(this.value) || 0));
+    SIM.started = SIM.t > 0;
+    SIM.pos = null;
+    renderWalkthrough();
+  }
+});
+$('sim-speed').addEventListener('click', function(ev){
+  var b = ev.target.closest('button[data-speed]');
+  if (!b) return;
+  SIM.speed = +b.getAttribute('data-speed');
+  document.querySelectorAll('#sim-speed button').forEach(function(x){ x.classList.toggle('active', x === b); });
+});
+
+var lastWinW = window.innerWidth;
+window.addEventListener('resize', function(){
+  if (window.innerWidth === lastWinW) return;
+  lastWinW = window.innerWidth;
+  simRenderAll();
+});
+
+initHeader();
+SIM.eta = builtinDesEta();
+simRandomBatch(pick(WD.sim.nPool));
+setTimeout(function(){ if (!SIM.started) simToggle(); }, 350);
+})();
+</script>
+</body>
+</html>
