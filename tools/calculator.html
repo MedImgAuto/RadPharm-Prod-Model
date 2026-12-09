@@ -27,7 +27,6 @@
   }
   .wrap{max-width:1180px; margin:0 auto; padding:0 22px 56px}
 
-  /* ===== 页头与全局参数 ===== */
   header.site{padding:26px 0 0}
   .brand-row{display:flex; justify-content:space-between; align-items:center; gap:10px 16px; flex-wrap:wrap}
   .brand h1{margin:0; font-size:25px; font-weight:800; letter-spacing:.3px}
@@ -45,14 +44,12 @@
   .ctrl .unit{color:var(--faint); font-size:13.5px}
   #hl-inline{font-size:12.5px; font-weight:600; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums}
   .setting .note{font-size:12px; color:var(--faint); margin-top:-2px}
-  /* 自定义半衰期：一行紧凑（年月日时分秒），位于下拉框右侧 */
   #hl-custom{display:none; align-items:center; gap:5px; flex-wrap:wrap}
   .hu{display:flex; align-items:center; gap:2px}
   .hu input{width:42px; padding:4px 6px; font-size:12.5px}
   .hu input::-webkit-outer-spin-button,.hu input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   .hu input{-moz-appearance:textfield;appearance:textfield}
   .hu em{font-style:normal; font-size:11px; color:var(--muted)}
-  /* 卡片内给药公式行 */
   .fb-line{font-size:14px; font-weight:600; min-height:37px; display:flex; align-items:center}
   .fb-line input{width:84px; padding:5px 9px; font-size:14px}
   .fb-eg-line{font-size:12.5px; color:var(--muted); min-height:37px; padding-top:8px}
@@ -61,7 +58,6 @@
   #set-msg{margin-top:10px}
   #set-msg:empty{display:none}
 
-  /* ===== 页签 ===== */
   nav.tabs{display:flex; gap:4px; background:#e4eaf3; padding:4px;
     border-radius:13px; margin:14px 0 16px; max-width:100%; overflow-x:auto}
   nav.tabs button{
@@ -75,13 +71,11 @@
     box-shadow:0 1px 4px rgba(21,36,54,.18)}
   nav.tabs button.active .tb-s{color:var(--muted)}
 
-  /* 用法提示与页脚声明 */
   footer.site-foot{margin-top:28px; padding-top:14px; border-top:1px solid var(--line);
     font-size:12px; color:var(--faint); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px}
   .eta-src{font-size:12px; color:var(--faint); margin:6px 0 0}
   .est-note{color:var(--muted)}
 
-  /* ===== 页头导航与 GitHub 图标 ===== */
   .head-tools{display:flex; align-items:center; gap:10px; flex:none}
   .nav-pill{
     display:inline-flex; align-items:center; gap:6px; padding:7px 14px;
@@ -96,7 +90,6 @@
   .gh-link:hover{color:var(--ink); background:#d8e1ee}
   .gh-link svg{width:19px; height:19px; fill:currentColor}
 
-  /* ===== 参数卡：覆盖目标与质控损耗 ===== */
   #set-isotope{width:100px}
   #set-unit{width:76px}
   .ctrl.tight{gap:8px}
@@ -108,7 +101,6 @@
     font-family:inherit; font-size:13.5px; color:var(--muted); white-space:nowrap; transition:all .15s}
   .seg button.active{background:#fff; color:var(--primary); font-weight:700;
     box-shadow:0 1px 3px rgba(21,36,54,.18)}
-  /* 自定义覆盖目标：未选中时整体保持灰色低对比态，选中后恢复白底高亮 */
   .cov-custom{display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:8px;
     font-size:13.5px; color:var(--faint); cursor:pointer; white-space:nowrap; transition:all .15s}
   .cov-custom:not(.active){background:transparent; color:var(--faint); opacity:.78}
@@ -129,7 +121,6 @@
     .setting-cov{grid-column:auto}
   }
 
-  /* ===== 权衡图：注射明细卡右栏 ===== */
   .tradeoff svg{width:100%; height:auto; display:block}
   .tradeoff.clickable svg{cursor:pointer}
   .tf-summary{
@@ -146,7 +137,6 @@
   section.panel{display:none; margin-top:4px}
   section.panel.active{display:block}
 
-  /* ===== 主体布局：输入列与结果列等宽等高 ===== */
   .panel-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:stretch}
   @media (max-width:920px){
     .panel-grid{grid-template-columns:1fr}
@@ -199,7 +189,6 @@
   .btn.tiny{padding:5px 12px; font-size:12px}
   .hint{font-size:12.5px; color:var(--muted); margin:8px 0 0}
 
-  /* ===== 提示消息 ===== */
   .msg{margin:0 0 14px}
   .msg:empty{display:none}
   .msg .box{border-radius:9px; padding:8px 13px; font-size:13px; margin-bottom:7px;
@@ -209,7 +198,6 @@
   .msg .hintb{background:var(--hint-soft); color:var(--hint); border-left-color:var(--hint)}
   .msg .neutral{background:#f1f5f9; color:var(--muted); border-left-color:var(--line-strong)}
 
-  /* ===== 结果 ===== */
   .result-block{border:1px solid var(--line); border-radius:14px; padding:15px 19px;
     margin-bottom:14px; background:#fbfcfe}
   .result-block .result-label{font-size:13px; color:var(--muted); margin-bottom:3px}
@@ -224,7 +212,6 @@
   .eta-field .btnrow{margin:0}
   .eta-field input{width:110px}
 
-  /* ===== 注射明细 ===== */
   .detail-card{margin-top:16px}
   .detail-head{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px}
   .detail-head h2{margin:0}
@@ -385,7 +372,7 @@
           <input type="text" id="B-t0" placeholder="07:30" style="width:150px" inputmode="numeric">
         </div>
         <div class="field">
-          <label for="B-qbar"><span data-i18n="qbar.label">Mean activity per patient</span>（<span class="qbar-unit">mCi</span>）</label>
+          <label for="B-qbar"><span data-i18n="qbar.label">Mean activity per patient</span> (<span class="qbar-unit">mCi</span>)</label>
           <input type="number" id="B-qbar" class="qbar-sync" step="0.01" min="0" value="7.28" style="width:110px">
         </div>
       </div>
@@ -503,7 +490,7 @@
           <input type="text" id="D-t0" placeholder="07:30" style="width:150px" inputmode="numeric">
         </div>
         <div class="field">
-          <label for="D-qbar"><span data-i18n="qbar.label">Mean activity per patient</span>（<span class="qbar-unit">mCi</span>）</label>
+          <label for="D-qbar"><span data-i18n="qbar.label">Mean activity per patient</span> (<span class="qbar-unit">mCi</span>)</label>
           <input type="number" id="D-qbar" class="qbar-sync" step="0.01" min="0" value="7.28" style="width:110px">
         </div>
       </div>
@@ -567,7 +554,6 @@
 (function(){
 'use strict';
 
-/* ===== 多语言 ===== */
 var LANG = 'en';
 var STR = {
 en: {
@@ -653,7 +639,6 @@ function tv(k, map){
   return s;
 }
 
-/* ===== 预设核素半衰期（单位：秒） ===== */
 var Y = 365.25*86400, D = 86400, H = 3600, MIN = 60;
 var ISOTOPES = [
   ['C-11',   20.334*MIN],['N-13',    9.965*MIN],['O-15',  122.24],['F-18',  109.77*MIN],
@@ -671,7 +656,6 @@ var HL_PARTS = [
   ['hl-h', 60], ['hl-mi', 1], ['hl-s', 1/60]
 ];
 
-/* ===== 活度单位 ===== */
 var ACT_UNITS = [
   ['Bq',  1e-6, 0], ['kBq', 1e-3, 0], ['MBq', 1, 1], ['GBq', 1e3, 3],
   ['TBq', 1e6, 4], ['μCi', 37, 1], ['mCi', 37, 2], ['Ci', 3.7e4, 3]
@@ -699,7 +683,6 @@ function sigRound(x, n){
 }
 
 /* >>>WEB_DATA */
-/* 由 build_web_data.py 生成，勿手改；重新校准后重跑该脚本 */
 var WD = {"K":138,"n":52,"coef":4.07,"qbar":269.29,"eps0":105.38,"half":109.77,"eta":[1.0,1.01,1.02,1.03,1.04,1.05,1.06,1.07,1.08,1.09,1.1,1.11,1.12,1.13,1.14,1.15,1.16,1.17,1.18,1.19,1.2,1.21,1.22,1.23,1.24,1.25,1.26,1.27,1.28,1.29,1.3,1.31,1.32,1.33,1.34,1.35,1.36,1.37,1.38,1.39,1.4,1.41,1.42,1.43,1.44,1.45,1.46,1.47,1.48,1.49,1.5,1.51,1.52,1.53,1.54,1.55,1.56,1.57,1.58,1.59,1.6,1.61,1.62,1.63,1.64,1.65,1.66,1.67,1.68,1.69,1.7,1.71,1.72,1.73,1.74,1.75,1.76,1.77,1.78,1.79,1.8,1.81,1.82,1.83,1.84,1.85,1.86,1.87,1.88,1.89,1.9,1.91,1.92,1.93,1.94,1.95,1.96,1.97,1.98,1.99,2.0],"cal":{"A":{"mean":[0.81,1.81,2.82,3.82,4.82,5.82,6.82,7.83,8.83,9.83,10.83,11.83,12.83,13.84,14.84,15.84,16.84,17.84,18.85,19.85,20.85,21.85,22.85,23.85,24.86,25.86,26.86,27.86,28.86,29.86,30.86,31.87,32.87,33.87,34.87,35.87,36.88,37.88,38.88,39.88,40.88,41.89,42.89,43.89,44.89,45.89,46.89,47.9,48.9,49.9,50.9,51.91,52.91,53.91,54.91,55.91,56.91,57.92,58.92,59.92,60.92,61.92,62.92,63.93,64.93,65.93,66.93,67.93,68.93,69.93,70.93,71.94,72.94,73.94,74.94,75.94,76.94,77.95,78.95,79.95,80.95,81.95,82.95,83.95,84.96,85.96,86.96,87.96,88.96,89.96,90.96,91.97,92.97,93.97,94.97,95.97,96.97,97.98,98.98,99.98,100.98],"unc":[1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"B":{"mean":[1.05,2.06,3.06,4.07,5.07,6.07,7.08,8.08,9.08,10.09,11.09,12.1,13.1,14.1,15.11,16.11,17.12,18.12,19.13,20.13,21.13,22.14,23.14,24.15,25.15,26.16,27.16,28.16,29.17,30.17,31.18,32.18,33.19,34.19,35.19,36.2,37.2,38.21,39.21,40.22,41.22,42.22,43.23,44.23,45.24,46.24,47.25,48.25,49.25,50.26,51.26,52.27,53.27,54.28,55.28,56.28,57.29,58.29,59.3,60.3,61.31,62.31,63.31,64.32,65.32,66.33,67.33,68.34,69.34,70.34,71.35,72.35,73.36,74.36,75.37,76.37,77.37,78.38,79.38,80.39,81.39,82.4,83.4,84.4,85.41,86.41,87.42,88.42,89.43,90.43,91.43,92.44,93.44,94.45,95.45,96.46,97.46,98.46,99.47,100.47,101.48],"unc":[59,42,31,22,15,10,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"C":{"mean":[-1.39,-0.41,0.57,1.55,2.53,3.5,4.48,5.46,6.44,7.42,8.4,9.37,10.35,11.33,12.31,13.29,14.27,15.25,16.22,17.2,18.18,19.16,20.14,21.12,22.09,23.07,24.05,25.03,26.01,26.99,27.97,28.94,29.92,30.9,31.88,32.86,33.84,34.82,35.8,36.78,37.76,38.74,39.72,40.69,41.67,42.65,43.63,44.61,45.59,46.57,47.55,48.53,49.51,50.48,51.46,52.44,53.42,54.4,55.38,56.36,57.34,58.32,59.3,60.27,61.25,62.23,63.21,64.19,65.17,66.15,67.13,68.11,69.09,70.06,71.04,72.02,73.0,73.98,74.96,75.94,76.92,77.9,78.87,79.85,80.83,81.81,82.79,83.77,84.75,85.73,86.71,87.69,88.66,89.64,90.62,91.6,92.58,93.56,94.54,95.52,96.5],"unc":[90,80,65,55,47,37,27,21,15,12,8,7,5,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"D":{"mean":[-1.08,-0.1,0.88,1.86,2.85,3.83,4.81,5.79,6.78,7.76,8.74,9.72,10.71,11.69,12.67,13.65,14.64,15.62,16.6,17.58,18.57,19.55,20.53,21.51,22.5,23.48,24.46,25.44,26.43,27.41,28.39,29.37,30.36,31.34,32.32,33.3,34.29,35.27,36.25,37.23,38.22,39.2,40.18,41.16,42.15,43.13,44.11,45.09,46.08,47.06,48.04,49.02,50.01,50.99,51.97,52.95,53.94,54.92,55.9,56.88,57.87,58.85,59.83,60.81,61.8,62.78,63.76,64.74,65.73,66.71,67.69,68.67,69.66,70.64,71.62,72.6,73.59,74.57,75.55,76.53,77.52,78.5,79.48,80.46,81.45,82.43,83.41,84.39,85.38,86.36,87.34,88.32,89.31,90.29,91.27,92.25,93.24,94.22,95.2,96.18,97.17],"unc":[75,70,64,53,47,44,37,33,25,20,15,10,7,6,6,5,4,4,3,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},"val":{"A":{"mean":[0.95,1.95,2.96,3.96,4.96,5.96,6.96,7.96,8.97,9.97,10.97,11.97,12.98,13.98,14.98,15.98,16.98,17.99,18.99,19.99,20.99,21.99,23.0,24.0,25.0,26.0,27.0,28.01,29.01,30.01,31.01,32.02,33.02,34.02,35.02,36.02,37.03,38.03,39.03,40.03,41.03,42.04,43.04,44.04,45.04,46.05,47.05,48.05,49.05,50.06,51.06,52.06,53.06,54.07,55.07,56.07,57.07,58.08,59.08,60.08,61.08,62.09,63.09,64.09,65.09,66.1,67.1,68.1,69.1,70.11,71.11,72.11,73.11,74.12,75.12,76.12,77.12,78.12,79.13,80.13,81.13,82.13,83.13,84.13,85.13,86.13,87.14,88.14,89.14,90.14,91.14,92.14,93.14,94.14,95.14,96.15,97.15,98.15,99.15,100.15,101.16],"unc":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"B":{"mean":[-0.05,0.94,1.93,2.92,3.91,4.9,5.89,6.88,7.87,8.85,9.84,10.83,11.82,12.81,13.81,14.8,15.79,16.78,17.77,18.76,19.75,20.74,21.73,22.73,23.72,24.71,25.7,26.69,27.68,28.67,29.66,30.65,31.65,32.64,33.63,34.62,35.61,36.6,37.59,38.58,39.58,40.57,41.56,42.55,43.54,44.53,45.52,46.51,47.5,48.5,49.49,50.48,51.47,52.46,53.45,54.44,55.43,56.42,57.42,58.41,59.4,60.39,61.38,62.37,63.36,64.35,65.35,66.34,67.33,68.32,69.31,70.3,71.29,72.28,73.27,74.27,75.26,76.25,77.24,78.23,79.22,80.21,81.2,82.19,83.19,84.18,85.17,86.16,87.15,88.14,89.13,90.12,91.11,92.11,93.1,94.09,95.08,96.07,97.06,98.05,99.04],"unc":[26,23,16,14,11,7,6,4,3,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"C":{"mean":[-2.02,-1.05,-0.08,0.89,1.87,2.84,3.81,4.78,5.76,6.73,7.7,8.67,9.65,10.62,11.59,12.56,13.53,14.51,15.48,16.45,17.42,18.4,19.37,20.34,21.31,22.29,23.26,24.23,25.2,26.18,27.15,28.12,29.09,30.06,31.04,32.01,32.98,33.95,34.93,35.9,36.87,37.84,38.82,39.79,40.76,41.73,42.71,43.68,44.65,45.62,46.59,47.57,48.54,49.51,50.48,51.46,52.43,53.4,54.37,55.35,56.32,57.29,58.26,59.24,60.21,61.18,62.15,63.12,64.1,65.07,66.04,67.01,67.99,68.96,69.93,70.9,71.88,72.85,73.82,74.79,75.77,76.74,77.71,78.68,79.65,80.63,81.6,82.57,83.54,84.52,85.49,86.46,87.43,88.41,89.38,90.35,91.32,92.3,93.27,94.24,95.21],"unc":[33,29,26,23,21,16,14,10,7,4,3,2,2,2,2,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"D":{"mean":[-2.76,-1.79,-0.83,0.14,1.11,2.07,3.04,4.0,4.97,5.93,6.9,7.86,8.83,9.8,10.76,11.73,12.69,13.66,14.62,15.59,16.55,17.52,18.49,19.45,20.42,21.38,22.35,23.31,24.28,25.25,26.21,27.18,28.14,29.11,30.07,31.04,32.0,32.97,33.94,34.9,35.87,36.83,37.8,38.76,39.73,40.69,41.66,42.63,43.59,44.56,45.52,46.49,47.45,48.42,49.38,50.35,51.32,52.28,53.25,54.21,55.18,56.14,57.11,58.08,59.04,60.01,60.97,61.94,62.9,63.87,64.83,65.8,66.77,67.73,68.7,69.66,70.63,71.59,72.56,73.52,74.49,75.46,76.42,77.39,78.35,79.32,80.28,81.25,82.22,83.18,84.15,85.11,86.08,87.04,88.01,88.97,89.94,90.91,91.87,92.84,93.8],"unc":[35,33,28,25,24,22,21,18,13,11,10,10,8,7,6,5,4,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}}};
 /* <<<WEB_DATA */
 
@@ -735,13 +718,11 @@ function syncExampleBtnHighlight(){
   TABS.forEach(function(s){
     var btn = document.querySelector('[data-example="' + s + '"]');
     if (!btn) return;
-    /* 手动输入或上传 CSV 后，Load example 按钮不再高亮（切换为 ghost 态） */
     var highlight = (inputMode[s] === 'empty' || inputMode[s] === 'example');
     btn.classList.toggle('ghost', !highlight);
   });
 }
 
-/* ===== 全局参数 ===== */
 function coeffRaw(){ return parseFloat($('set-coeff').value); }
 function coeffVal(){ var v = coeffRaw(); return (Number.isFinite(v) && v > 0) ? v * uFactor() : NaN; }
 function qBarRaw(){ return parseFloat($('B-qbar').value); }
@@ -768,7 +749,6 @@ function halfLifeMin(){
 }
 function lambda(){ var T = halfLifeMin(); return Number.isFinite(T) ? Math.LN2 / T : NaN; }
 
-/* ===== 工具函数 ===== */
 function fmt(x, d){
   if (!Number.isFinite(x)) return '—';
   if (d === undefined) d = 1;
@@ -804,19 +784,18 @@ function fmtDur(min){
   return h + ' ' + t('unit.h') + ' ' + mTxt + ' ' + t('unit.min2') + ' (' + totTxt + ' ' + t('unit.min') + ')';
 }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-function norm(s){ return s.replace(/，/g,',').replace(/；/g,';').replace(/：/g,':'); }
 function isClock(tok){ return /^\d{1,3}:\d{1,2}(:\d{1,2})?$/.test(tok); }
 function toNum(tok){ var v = parseFloat(tok); return Number.isFinite(v) ? v : NaN; }
 function t0Minutes(str){
   str = (str || '').trim();
   if (!str) return null;
-  var m = norm(str).match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+  var m = str.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
   if (!m) return NaN;
   var v = parseInt(m[1],10)*60 + parseInt(m[2],10) + (m[3] ? parseInt(m[3],10)/60 : 0);
   return v < 1440 ? v : NaN;
 }
 function splitTokens(line){
-  return norm(line).trim().split(/[\s,;]+/).map(function(c){
+  return line.trim().split(/[\s,;]+/).map(function(c){
     return c.replace(/^["']+|["']+$/g, '').trim();
   }).filter(Boolean);
 }
@@ -828,7 +807,7 @@ function isHeaderLine(toks){
 }
 function isFooterLine(toks){
   if (!toks.length) return false;
-  return /^(total_base_estimate|qc_loss_eps0|safety_factor_eta0|recommended_loading|total|合计)$/i.test(toks[0]);
+  return /^(total_base_estimate|qc_loss_eps0|safety_factor_eta0|recommended_loading|total)$/i.test(toks[0]);
 }
 function rowLabel(n){ return tv('rowN', { n:n }); }
 function durMinutes(s){
@@ -855,7 +834,6 @@ function parseTimeInto(tok, t0, warns, errs, label){
   return v;
 }
 
-/* ===== 四种策略的估算 ===== */
 function computeA(text, t0, c){
   var warns=[], errs=[], rows=[], est=0, colErrs=0;
   var lam = lambda();
@@ -960,7 +938,6 @@ function computeD(N, T, qbar){
   return { rows:rows, warns:warns, est:est, n:N };
 }
 
-/* ===== 核素下拉 ===== */
 function initIsotopeSelect(){
   var sel = $('set-isotope');
   var html = '<option value="__custom">' + t('custom') + '</option>';
@@ -993,7 +970,6 @@ function renderIsotopeCard(){
   });
 }
 
-/* ===== 页头参数校验 ===== */
 function settingsMsg(){
   var msgs = [];
   var hlOK = Number.isFinite(halfLifeMin());
@@ -1011,7 +987,6 @@ function settingsMsg(){
   return { hlOK:hlOK, cOK:cOK, qbOK:qbOK, epsOK:epsOK };
 }
 
-/* ===== 消息与注射明细 ===== */
 function setMsg(s, errs, warns, hints, neutral){
   var box = $(s+'-msg');
   var html = '';
@@ -1208,7 +1183,6 @@ function render(){
   renderCov();
 }
 
-/* ===== 多语言应用 ===== */
 function applyLang(){
   document.documentElement.lang = 'en';
   document.title = t('app.title');
@@ -1226,7 +1200,6 @@ function refreshEtaButtons(){
   });
 }
 
-/* ===== 示例数据 ===== */
 function exampleFor(s){
   var clocks = WEIGHTS.map(function(_, i){ return 450 + 10 + 13*i; });
   if (s==='A') return { t0:'07:30', data: clocks.map(function(c0,i){ return fmtClock(c0)+', '+WEIGHTS[i]; }).join('\n') };
@@ -1252,7 +1225,6 @@ function clearPanel(s){
   render();
 }
 
-/* ===== CSV 模板下载与文件上传（策略 A、B、C） ===== */
 function templateCSVFor(s){
   var sampleClocks = ['07:40','07:53','08:06','08:19','08:32'];
   var sampleWeights = [72, 58, 80, 65, 74];
@@ -1297,29 +1269,27 @@ function parseUploadedCSV(s, rawText, fileName){
   rawLines.forEach(function(line){
     var trimmed = line.trim();
     if (!trimmed || trimmed.charAt(0) === '#') return;
-    var cells = norm(trimmed).split(/[,;\t]+/).map(function(c){
+    var cells = trimmed.split(/[,;\t]+/).map(function(c){
       return c.trim().replace(/^["']+|["']+$/g, '').trim();
     }).filter(Boolean);
     if (!cells.length) return;
     if (isFooterLine(cells)) return;
 
-    /* 识别可选的元数据行，如 loading_time,07:30 或 total_duration_min,322 */
-    if (/^(loading[_\s-]*time|t0|装药时刻|装药时间)$/i.test(cells[0]) && cells[1] && isClock(cells[1])){
+    if (/^(loading[_\s-]*time|t0)$/i.test(cells[0]) && cells[1] && isClock(cells[1])){
       metaT0 = cells[1];
       return;
     }
-    if (s === 'C' && /^(total[_\s-]*duration[_\s-]*min|duration[_\s-]*min|总时长)$/i.test(cells[0]) && cells[1] && isNumTok(cells[1])){
+    if (s === 'C' && /^(total[_\s-]*duration[_\s-]*min|duration[_\s-]*min)$/i.test(cells[0]) && cells[1] && isNumTok(cells[1])){
       var totM = Math.max(0, Math.round(toNum(cells[1])));
       $('C-Th').value = String(Math.floor(totM / 60));
       $('C-Tm').value = String(totM % 60);
       return;
     }
 
-    /* 识别表头行并记录列位置 */
     if (isHeaderLine(cells)){
       cells.forEach(function(colName, idx){
-        if (timeCol < 0 && /(time|clock|inj|min|时刻|时间|分钟)/i.test(colName)) timeCol = idx;
-        if (weightCol < 0 && /(weight|wt|kg|body|体重)/i.test(colName)) weightCol = idx;
+        if (timeCol < 0 && /(time|clock|inj|min)/i.test(colName)) timeCol = idx;
+        if (weightCol < 0 && /(weight|wt|kg|body)/i.test(colName)) weightCol = idx;
       });
       return;
     }
@@ -1393,7 +1363,6 @@ function handleCSVFile(s, file){
   reader.readAsText(file, 'utf-8');
 }
 
-/* ===== 复制摘要与导出 CSV ===== */
 function summaryText(s){
   var st = state[s];
   if (!st) return '';
@@ -1444,7 +1413,6 @@ function exportCSV(s){
   URL.revokeObjectURL(url);
 }
 
-/* ===== 覆盖目标 ===== */
 function renderCov(){
   document.querySelectorAll('#cov-seg [data-cov]').forEach(function(b){
     b.classList.toggle('active', COV.mode !== 'custom' && b.getAttribute('data-cov') === COV.mode);
@@ -1465,7 +1433,6 @@ function setCov(mode, p){
   render();
 }
 
-/* ===== 画图小工具 ===== */
 function fx(x){ return x.toFixed(1); }
 function tfW(str, fs){
   var w = 0, i;
@@ -1480,9 +1447,6 @@ function svgText(x, y, str, o){
     + '>' + str + '</text>';
 }
 
-/* ===== 权衡图 =====
-   上下两块共用中间横轴 η₀。上块 = 平均相对残余（蓝线，左 y 轴），下块 = 未覆盖批次数（红线，右 y 轴）。
-   灰色竖虚线标示内置值（蓝点、红点各带常驻数值）；用户选定不同 η₀ 时，另加深色实线、空心点，并在选定点旁同样常驻显示 ..% 与 x uncovered。 */
 var TF = { ph:190, top:28, bottom:4, minW:300, mTop:50, uTop:100 };
 var TFG = null;
 function tfGeom(W){
@@ -1549,7 +1513,6 @@ function tfSVG(s, etaCur, W){
   svg += '<polyline points="'+pU+'" fill="none" stroke="'+C.blue+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#tf-cu)"/>';
   svg += '<polyline points="'+pL+'" fill="none" stroke="'+C.red+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
 
-  /* 确定内置值与当前选定值两侧标签朝向，当两条竖线靠近时自动分列左右或上下错开，避免重叠 */
   var bLeft = xb > Lm + g.pw*0.7;
   var cLeft = hasCur ? (xc > Lm + g.pw*0.7) : false;
   var closeLines = hasCur && Math.abs(xc - xb) < 115;
@@ -1586,7 +1549,6 @@ function tfSVG(s, etaCur, W){
   }
   svg += pill(xb, bl, '#e3f1ea', C.ok, null, 0);
 
-  /* 用户点击或输入了不同于内置值的 η₀：画深色实线、空心点，并在点旁常驻显示选定值的平均相对残余（..%）与未覆盖批次数（x uncovered） */
   if (hasCur){
     var jc = tfIndex(etaCur);
     var cAn = cLeft ? 'end' : 'start', cDx = cLeft ? -11 : 11;
@@ -1609,7 +1571,6 @@ function tfSVG(s, etaCur, W){
     svg += pill(xc, cur, '#152436', '#fff', xl, stack ? 1 : 0);
   }
 
-  /* 共享横轴 */
   var xm = (rg.hi - rg.lo) > 0.3 ? 0.1 : 0.05, minor = g.pw/((rg.hi - rg.lo)/0.01) >= 8;
   for (k = Math.ceil((rg.lo - 1e-9)/0.01); ; k++){
     e = +(k*0.01).toFixed(4);
@@ -1644,7 +1605,6 @@ function tfLocate(ev){
   return { s:box.getAttribute('data-tf-s'), eta:WD.eta[Math.max(0, Math.min(WD.eta.length - 1, k))] };
 }
 
-/* ===== 事件绑定 ===== */
 document.getElementById('tabs').addEventListener('click', function(ev){
   var btn = ev.target.closest('button[data-tab]');
   if (!btn) return;
