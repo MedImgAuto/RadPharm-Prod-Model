@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radiopharmaceutical Batch Activity Demand Model</title>
+  <style>
+/* ==========================================================================
+   Meng Academic Web Style (meng-style.css)
+   Distilled standalone stylesheet: Design Tokens + Layout Primitives + Components
+   Zero external dependencies; compatible with standalone semantic classes.
+   ========================================================================== */
+
+:root {
+    /* Typography */
+    --font-body: "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", "Heiti SC", "Segoe UI", sans-serif;
+    --font-display: "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", "Heiti SC", "Segoe UI", sans-serif;
+    --font-mono: "Cascadia Mono", "Consolas", "Menlo", "Courier New", monospace;
+
+    /* Color Palette */
+    --color-ink: #1f1f1f;
+    --color-muted: #5a5a5a;
+    --color-surface: #ffffff;
+    --color-surface-alt: #f8f9fa;
+    --color-border: #dee2e6;
+    --color-accent: #8c0000;
+    --color-accent-dark: #5f0000;
+    --color-slate: #607d8b;
+    --color-bar-grey: #9e9e9e;
+    --color-overlay-grey: #9e9e9e80;
+
+    /* Spacing Scale (4px base) */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+
+    /* Layout */
+    --shell-max-width: 980px;
+}
+
+/* Base Reset & Typography */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--color-ink);
+    background-color: var(--color-surface);
+    line-height: 1.7;
+    font-size: 16.5px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-family: var(--font-display);
+    letter-spacing: 0.2px;
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 0 0 var(--space-3);
+}
+
+h1 { font-size: 2.05rem; }
+h2 { font-size: 1.55rem; }
+h3 { font-size: 1.25rem; }
+h4 { font-size: 1.08rem; }
+
+p {
+    margin: 0 0 var(--space-3);
+}
+
+ul,
+ol {
+    margin: 0 0 var(--space-4);
+    padding-left: 1.25rem;
+}
+
+li {
+    margin: 0 0 var(--space-2);
+}
+
+a {
+    color: var(--color-accent);
+    text-decoration: underline;
+}
+
+a:hover {
+    color: var(--color-accent-dark);
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid #eeeeee;
+    margin: 20px 0;
+}
+
+code,
+pre {
+    font-family: var(--font-mono);
+    background-color: #e9ecef;
+    padding: 2px 5px;
+    border-radius: 3px;
+    font-size: 0.92em;
+}
+
+pre {
+    padding: var(--space-3);
+    overflow-x: auto;
+}
+
+img {
+    vertical-align: middle;
+    border-style: none;
+    max-width: 100%;
+    height: auto;
+}
+
+/* Layout Shell & Containers */
+.meng-shell {
+    max-width: var(--shell-max-width);
+    margin: 0 auto;
+    width: 100%;
+}
+
+.meng-container,
+main {
+    padding: 0.01em var(--space-4);
+}
+
+.meng-section {
+    padding: var(--space-3) var(--space-4);
+}
+
+.meng-center {
+    text-align: center;
+}
+
+.meng-right {
+    text-align: right;
+}
+
+/* Top Identity & Crimson Navigation Bar */
+.meng-header {
+    text-align: center;
+    padding: var(--space-5) var(--space-4) var(--space-3);
+}
+
+.meng-header p {
+    color: var(--color-muted);
+    margin-bottom: 0;
+}
+
+.meng-nav {
+    background-color: var(--color-accent);
+    color: #ffffff;
+    text-align: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.meng-nav a,
+.meng-button {
+    display: inline-block;
+    padding: 8px 16px;
+    color: inherit;
+    background-color: inherit;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    border: none;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.meng-nav a:hover {
+    background-color: #cccccc;
+    color: #000000;
+}
+
+/* Topic Navigation Pill Grid */
+.meng-nav-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-3);
+}
+
+.meng-nav-pill {
+    display: block;
+    background-color: var(--color-surface-alt);
+    color: var(--color-ink);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease-in-out;
+}
+
+.meng-nav-pill span {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 400;
+    color: var(--color-muted);
+    margin-top: 4px;
+}
+
+.meng-nav-pill:hover {
+    background-color: var(--color-accent);
+    color: #ffffff;
+    border-color: var(--color-accent);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(140, 0, 0, 0.2);
+}
+
+.meng-nav-pill:hover span {
+    color: #f1f1f1;
+}
+
+/* Elevated Content Cards & Slate Headers */
+.meng-card {
+    background-color: var(--color-surface);
+    box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.16), 0 2px 10px 0 rgba(0, 0, 0, 0.12);
+    margin-bottom: var(--space-5);
+}
+
+.meng-card-header,
+.meng-card-footer,
+.meng-slate-bar {
+    padding: var(--space-2) var(--space-4);
+    color: #ffffff;
+    background-color: var(--color-slate);
+}
+
+.meng-card-header h3 {
+    margin: var(--space-1) 0;
+    color: #ffffff;
+}
+
+.meng-card-footer {
+    text-align: right;
+    font-size: 0.9rem;
+}
+
+.meng-card-footer a {
+    color: #ffffff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.meng-card-footer a:hover {
+    text-decoration: underline;
+}
+
+.meng-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+}
+
+.meng-card-main {
+    width: 100%;
+}
+
+.meng-card-aside {
+    width: 100%;
+    margin: 0 auto;
+    text-align: center;
+    padding: var(--space-1) 0 var(--space-2);
+}
+
+/* Signature Hard-Shadow Figure */
+.meng-figure-shadow {
+    box-shadow: 6px 6px 2px rgba(0, 0, 0, 0.7);
+    border: 1px solid #808080;
+    max-width: 100%;
+    height: auto;
+}
+
+/* Tables */
+.meng-table {
+    border-collapse: collapse;
+    border-spacing: 0;
+    width: 100%;
+    margin-bottom: var(--space-3);
+    font-size: 0.95rem;
+}
+
+.meng-table th,
+.meng-table td {
+    padding: 8px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.meng-table th:first-child,
+.meng-table td:first-child {
+    padding-left: 12px;
+}
+
+.meng-table-striped tr {
+    border-bottom: 1px solid #dddddd;
+}
+
+.meng-table-striped tr:nth-child(odd) {
+    background-color: #ffffff;
+}
+
+.meng-table-striped tr:nth-child(even) {
+    background-color: #f1f1f1;
+}
+
+/* Link Notes */
+.link-note {
+    list-style: none;
+    margin-left: 1em;
+    color: var(--color-muted);
+}
+
+/* Footer */
+footer,
+.meng-footer {
+    padding: 6px 16px;
+    color: #000000;
+    background-color: var(--color-bar-grey);
+    font-size: 11px;
+    text-align: center;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 600px) {
+    .meng-nav {
+        flex-direction: column;
+    }
+
+    .meng-nav a {
+        width: 100%;
+    }
+
+    .meng-card-body {
+        flex-direction: column;
+    }
+}
+  </style>
+</head>
+
+<body>
+  <div class="meng-shell">
+    <!-- Top Identity & Crimson Navigation Bar -->
+    <header class="meng-header">
+      <h1>Radiopharmaceutical Batch Activity Demand Model</h1>
+      <p>A prediction model for radiopharmaceutical batch activity demand: Development, validation and discrete-event simulation</p>
+    </header>
+
+    <nav class="meng-nav">
+      <a href="./tools/calculator.html">Batch Demand Calculator</a>
+      <a href="./tools/simulation.html">DES Simulation Demo</a>
+      <a href="https://github.com/MedImgAuto/RadPharm-Prod-Model" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+    </nav>
+
+    <main>
+      <!-- Background & Overview -->
+      <section class="meng-section" id="background">
+        <h2>Project Background</h2>
+        <p>
+          Based on radioactive decay and activity conservation, we developed a coverage-constrained prediction model for radiopharmaceutical batch activity demand under different pre-loading information conditions, calibrated its safety factors using historical clinical loading records, and validated the model in an independent cohort of batches. We also combined the model with a two-stage Monte Carlo discrete-event simulation to analyze how clinical execution disturbances affect activity demand.
+        </p>
+        <p>
+          The study demonstrates that safety factor calibration can replace empirical margin reservation to reduce residual activity while ensuring target batch coverage; discrete-event simulation further reveals that queueing delays during execution substantially increase the required loading margin through physical decay, and that shortening the inter-injection interval reduces this extra margin far more effectively than reducing patient late arrivals.
+        </p>
+      </section>
+
+      <hr />
+
+      <!-- Quick Entry Navigation Grid -->
+      <section class="meng-section" id="portal">
+        <h2>Interactive Tools &amp; Source Repository</h2>
+        <div class="meng-nav-grid">
+          <a href="./tools/calculator.html" class="meng-nav-pill">
+            1. Batch Activity Demand Calculator &rarr;
+            <span>Coverage-calibrated loading estimator across Strategies A&ndash;D</span>
+          </a>
+          <a href="./tools/simulation.html" class="meng-nav-pill">
+            2. Two-Stage DES Simulation Demo &rarr;
+            <span>Interactive clinical queue &amp; radioactive decay simulator</span>
+          </a>
+          <a href="https://github.com/MedImgAuto/RadPharm-Prod-Model" target="_blank" rel="noopener noreferrer" class="meng-nav-pill">
+            3. GitHub Repository &nearr;
+            <span>Source code, anonymized empirical pools &amp; documentation</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Tool Details Cards -->
+      <section class="meng-section" id="modules">
+        <article class="meng-card">
+          <div class="meng-card-header">
+            <h3>Batch Activity Demand Calculator</h3>
+          </div>
+          <div class="meng-card-body">
+            <div class="meng-card-main">
+              <p>
+                Estimates recommended batch loading activity at reference time <i>t</i><sub>0</sub> using calibrated safety factors (<i>&eta;</i><sub>0</sub>) and mean quality-control loss (<i>&epsilon;&#772;</i>(0)) across four pre-loading information levels, with interactive trade-off curves over calibration (<i>K</i> = 138) and validation (<i>n</i> = 52) cohorts:
+              </p>
+              <table class="meng-table meng-table-striped">
+                <tr>
+                  <th>Strategy</th>
+                  <th>Pre-Loading Inputs</th>
+                  <th>99% Coverage <i>&eta;</i><sub>0</sub></th>
+                </tr>
+                <tr>
+                  <td><b>A &middot; Precise</b></td>
+                  <td>Per-patient injection time + body weight (kg)</td>
+                  <td>1.00</td>
+                </tr>
+                <tr>
+                  <td><b>B &middot; Mean activity</b></td>
+                  <td>Per-patient injection time (cohort mean dose)</td>
+                  <td>1.07</td>
+                </tr>
+                <tr>
+                  <td><b>C &middot; Mean timing</b></td>
+                  <td>Per-patient body weight (kg) + total duration <i>T</i></td>
+                  <td>1.15</td>
+                </tr>
+                <tr>
+                  <td><b>D &middot; Rough estimate</b></td>
+                  <td>Patient count <i>N</i> + total duration <i>T</i></td>
+                  <td>1.22</td>
+                </tr>
+              </table>
+            </div>
+            <div class="meng-card-aside">
+              <a href="./tools/calculator.html">
+                <img src="./img/calc.png" width="840" class="meng-figure-shadow" alt="Batch Activity Demand Calculator preview">
+              </a>
+            </div>
+          </div>
+          <div class="meng-card-footer">
+            <a href="./tools/calculator.html">Launch Demand Calculator &rarr;</a>
+          </div>
+        </article>
+
+        <article class="meng-card">
+          <div class="meng-card-header">
+            <h3>Two-Stage Discrete-Event Simulation Demo</h3>
+          </div>
+          <div class="meng-card-body">
+            <div class="meng-card-main">
+              <p>
+                Simulates plan-versus-execution dynamics for a single radiopharmaceutical loading batch (e.g., <sup>18</sup>F-FDG), illustrating how patient arrival deviations and injection service fluctuations propagate through a single-station queue and amplify activity demand via physical decay:
+              </p>
+              <ul>
+                <li><b>Stage 1 (Batch &amp; Punctuality Setup):</b> Configure patient count <i>N</i>, planned inter-injection interval <i>&tau;&#772;</i>, and arrival punctuality parameter <i>&beta;</i> &isin; [3.0, 8.0] sampled from anonymized clinical pools (<i>n</i> = 5,057).</li>
+                <li><b>Stage 2 (Safety Margin &amp; Animated Execution):</b> Explore 5,000-batch Monte Carlo trade-off curves for execution safety factor <i>&eta;<sub>s</sub></i>, watch the live clinical queue and vial gauge, and inspect per-patient plan-versus-actual Gantt charts.</li>
+              </ul>
+            </div>
+            <div class="meng-card-aside">
+              <a href="./tools/simulation.html">
+                <img src="./img/simul.gif" width="840" class="meng-figure-shadow" alt="Two-Stage Discrete-Event Simulation Demo preview">
+              </a>
+            </div>
+          </div>
+          <div class="meng-card-footer">
+            <a href="./tools/simulation.html">Launch DES Simulation Demo &rarr;</a>
+          </div>
+        </article>
+
+        <article class="meng-card">
+          <div class="meng-card-header">
+            <h3>Source Code &amp; Documentation</h3>
+          </div>
+          <div class="meng-card-body">
+            <div class="meng-card-main">
+              <ul>
+                <li><a href="https://github.com/MedImgAuto/RadPharm-Prod-Model" target="_blank" rel="noopener noreferrer">MedImgAuto/RadPharm-Prod-Model (GitHub)</a></li>
+                <li class="link-note">Self-contained, zero-dependency browser tools, anonymized empirical distribution pools, and data build scripts.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="meng-card-footer">
+            <a href="https://github.com/MedImgAuto/RadPharm-Prod-Model" target="_blank" rel="noopener noreferrer">View on GitHub &nearr;</a>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="meng-footer">
+      RadPharm-Prod-Model &middot; For academic research and estimation reference only (not medical advice).
+    </footer>
+  </div>
+</body>
+
+</html>

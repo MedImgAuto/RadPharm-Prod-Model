@@ -28,8 +28,8 @@ import os
 
 _HERE = os.path.dirname(os.path.abspath(__file__))        # 本目录 = subpackage/Code
 PROJECT_ROOT = os.path.dirname(os.path.dirname(_HERE))
-HTML_CALC = os.path.join(_HERE, 'calculator.html')
-HTML_SIM = os.path.join(_HERE, 'simulation.html')
+HTML_CALC = os.path.join(_HERE, 'tools', 'calculator.html')
+HTML_SIM = os.path.join(_HERE, 'tools', 'simulation.html')
 BEGIN = '/* >>>WEB_DATA */'
 END = '/* <<<WEB_DATA */'
 
