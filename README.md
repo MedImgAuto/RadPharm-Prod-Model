@@ -2,9 +2,9 @@
 
 Browser-based companion tools for our study ***“A prediction model for radiopharmaceutical batch activity demand: Development, validation and discrete-event simulation”***.
 
-- **Portal (`index.html`):** https://wzx.mengxiangxi.info/
-- **Batch Activity Demand Calculator (`tools/calculator.html`):** https://wzx.mengxiangxi.info/tools/calculator.html
-- **Two-Stage Discrete-Event Simulation Demo (`tools/simulation.html`):** https://wzx.mengxiangxi.info/tools/simulation.html
+- **Portal (`index.html`):** https://medimgauto.mengxiangxi.info/RadPharm-Prod-Model
+- **Batch Activity Demand Calculator (`tools/calculator.html`):** https://medimgauto.mengxiangxi.info/RadPharm-Prod-Model/tools/calculator.html
+- **Two-Stage Discrete-Event Simulation Demo (`tools/simulation.html`):** https://medimgauto.mengxiangxi.info/RadPharm-Prod-Model/tools/simulation.html
 
 No installation, no build step, and no backend server are required: each page is a self-contained single HTML file (interface, decay physics, calibration/simulation curves, and SVG visualizations) that runs entirely in the browser and works offline.
 
@@ -72,8 +72,8 @@ README.md               Documentation
 ```
 
 Each HTML file contains an embedded data block between `/* >>>WEB_DATA */` and `/* <<<WEB_DATA */` holding only aggregate curves and anonymized empirical distribution pools (no patient-identifiable records):
-- **Calibration & validation trade-off curves (`calculator.html`):** Median relative residual (%) and uncovered batch counts across $\eta_0 \in [1.00, 2.00]$ for Strategies A–D ($K = 138$ calibration batches, $n = 52$ validation batches) and frozen calibration constants ($c = 4.07\ \mathrm{MBq/kg}$, $\bar{Q}_p = 269.29\ \mathrm{MBq}$, $\bar{\varepsilon}(0) = 105.38\ \mathrm{MBq}$, $T_{1/2} = 109.77\ \mathrm{min}$).
-- **DES empirical pools & $\beta$-sensitivity trade-off curves (`simulation.html`):** Sex-stratified 201-point body-weight quantile tables and histogram bins ($n = 5,057$), batch size pool ($29$ batches), service duration pool ($400$ injections), dose bias pool ($504$ injections), QC loss pool ($158$ batches), and 5,000-batch trade-off curves across all 11 levels of $\beta \in [3.0, 8.0]$.
+- **Calibration & validation trade-off curves (`tools/calculator.html`):** Median relative residual (%) and uncovered batch counts across $\eta_0 \in [1.00, 2.00]$ for Strategies A–D ($K = 138$ calibration batches, $n = 52$ validation batches) and frozen calibration constants ($c = 4.07\ \mathrm{MBq/kg}$, $\bar{Q}_p = 269.29\ \mathrm{MBq}$, $\bar{\varepsilon}(0) = 105.38\ \mathrm{MBq}$, $T_{1/2} = 109.77\ \mathrm{min}$).
+- **DES empirical pools & $\beta$-sensitivity trade-off curves (`tools/simulation.html`):** Sex-stratified 201-point body-weight quantile tables and histogram bins ($n = 5,057$), batch size pool ($29$ batches), service duration pool ($400$ injections), dose bias pool ($504$ injections), QC loss pool ($158$ batches), and 5,000-batch trade-off curves across all 11 levels of $\beta \in [3.0, 8.0]$.
 
 ## Implementation Notes
 
