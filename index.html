@@ -294,6 +294,23 @@ main {
     height: auto;
 }
 
+
+.meng-anim-details {
+    display: block;
+    width: 100%;
+}
+
+.meng-anim-details:not([open]) > :not(summary) {
+    display: none;
+}
+
+.meng-anim-details summary {
+    font-size: 0.85rem;
+    color: var(--color-muted);
+    cursor: pointer;
+    margin-bottom: var(--space-2);
+    user-select: none;
+}
 /* Tables */
 .meng-table {
     border-collapse: collapse;
@@ -473,9 +490,12 @@ footer,
               </ul>
             </div>
             <div class="meng-card-aside">
-              <a href="./tools/simulation.html">
-                <img src="./img/simul.gif" width="840" class="meng-figure-shadow" alt="Two-Stage Discrete-Event Simulation Demo preview">
-              </a>
+              <details class="meng-anim-details" open>
+                <summary>Animated workflow preview (toggle to hide/show)</summary>
+                <a href="./tools/simulation.html">
+                  <img src="./img/simul.gif" width="840" class="meng-figure-shadow" alt="Two-Stage Discrete-Event Simulation Demo preview">
+                </a>
+              </details>
             </div>
           </div>
           <div class="meng-card-footer">
