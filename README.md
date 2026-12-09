@@ -2,14 +2,15 @@
 
 Browser-based companion tools for our study ***“A prediction model for radiopharmaceutical batch activity demand: Development, validation and discrete-event simulation”***.
 
-- **Batch Activity Demand Calculator (`calculator.html` / `index.html`):** https://wzx.mengxiangxi.info/
-- **Two-Stage Discrete-Event Simulation Demo (`simulation.html`):** https://wzx.mengxiangxi.info/simulation.html
+- **Portal (`index.html`):** https://wzx.mengxiangxi.info/
+- **Batch Activity Demand Calculator (`tools/calculator.html`):** https://wzx.mengxiangxi.info/tools/calculator.html
+- **Two-Stage Discrete-Event Simulation Demo (`tools/simulation.html`):** https://wzx.mengxiangxi.info/tools/simulation.html
 
 No installation, no build step, and no backend server are required: each page is a self-contained single HTML file (interface, decay physics, calibration/simulation curves, and SVG visualizations) that runs entirely in the browser and works offline.
 
 ---
 
-## 1. Batch Activity Demand Calculator (`calculator.html`)
+## 1. Batch Activity Demand Calculator
 
 For a single radiopharmaceutical loading batch (e.g., $^{18}\mathrm{F}$-FDG), the calculator recommends the total activity to load at reference time $t_0$:
 
@@ -40,7 +41,7 @@ Four estimation strategies are provided according to the information available p
 
 ---
 
-## 2. Two-Stage Discrete-Event Simulation Demo (`simulation.html`)
+## 2. Two-Stage Discrete-Event Simulation Demo
 
 An interactive plan-versus-execution simulator that illustrates how random patient arrival deviations and injection service duration fluctuations propagate through a single-station queue and amplify batch activity demand via radioactive decay.
 
@@ -62,14 +63,13 @@ An interactive plan-versus-execution simulator that illustrates how random patie
 ## Repository Layout
 
 ```text
-calculator.html       Online batch activity demand calculator (Strategies A–D)
-simulation.html       Interactive two-stage discrete-event simulation demo
-build_web_data.py     (Optional build script) Serializes study summary tables into the HTML files
-CNAME                 GitHub Pages custom domain configuration
-README.md             Documentation
+index.html              Academic portal and project overview
+tools/calculator.html   Online batch activity demand calculator (Strategies A–D)
+tools/simulation.html   Interactive two-stage discrete-event simulation demo
+img/                    Preview figures for the portal page
+build_web_data.py       (Optional build script) Serializes study summary tables into the HTML files
+README.md               Documentation
 ```
-
-> **Note on GitHub Pages deployment:** If deploying to the root of a GitHub Pages domain (such as `https://wzx.mengxiangxi.info/`), you can either keep a copy of `calculator.html` named `index.html` or rename `calculator.html` to `index.html` so the root URL `/` loads the calculator directly while `/simulation.html` loads the simulation demo.
 
 Each HTML file contains an embedded data block between `/* >>>WEB_DATA */` and `/* <<<WEB_DATA */` holding only aggregate curves and anonymized empirical distribution pools (no patient-identifiable records):
 - **Calibration & validation trade-off curves (`calculator.html`):** Median relative residual (%) and uncovered batch counts across $\eta_0 \in [1.00, 2.00]$ for Strategies A–D ($K = 138$ calibration batches, $n = 52$ validation batches) and frozen calibration constants ($c = 4.07\ \mathrm{MBq/kg}$, $\bar{Q}_p = 269.29\ \mathrm{MBq}$, $\bar{\varepsilon}(0) = 105.38\ \mathrm{MBq}$, $T_{1/2} = 109.77\ \mathrm{min}$).
