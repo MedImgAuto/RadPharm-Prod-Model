@@ -51,7 +51,8 @@
   .hu input{-moz-appearance:textfield;appearance:textfield}
   .hu em{font-style:normal; font-size:11px; color:var(--muted)}
   .fb-line{font-size:14px; font-weight:600; min-height:37px; display:flex; align-items:center}
-  .fb-line input{width:84px; padding:5px 9px; font-size:14px}
+  .fb-line input{width:84px; padding:5px 9px; font-size:14px; text-align:right}
+  .fb-line .unit{color:var(--faint); font-size:13.5px; font-weight:400; margin-left:8px}
   .fb-eg-line{font-size:12.5px; color:var(--muted); min-height:37px; padding-top:8px}
   .cov-note{font-size:12.5px; color:var(--muted); min-height:37px; display:flex; align-items:center}
   .fb-eg-line b{color:var(--ok); font-variant-numeric:tabular-nums}
@@ -253,7 +254,7 @@
   </div>
   <div class="settings">
     <div class="setting setting-compact">
-      <label data-i18n="set.title">Global settings</label>
+      <label data-i18n="set.title">Radiopharmaceutical</label>
       <div class="ctrl">
         <label class="lbl-in" for="set-isotope" data-i18n="set.isotope">Nuclide</label>
         <select id="set-isotope"></select>
@@ -278,8 +279,8 @@
       </div>
     </div>
     <div class="setting setting-main">
-      <label for="set-coeff" data-i18n="coeff.title">Activity per patient</label>
-      <div class="fb-line"><span data-i18n="coeff.pre">= body weight (kg) × </span><input type="number" id="set-coeff" step="0.01" min="0" value="0.11"><span class="unit" id="coeff-unit"> mCi/kg</span></div>
+      <label data-i18n="coeff.title">Operational settings</label>
+      <div class="fb-line"><label class="lbl-in" for="set-coeff" style="margin-right:8px" data-i18n="coeff.pre">Prescribed activity</label><input type="number" id="set-coeff" step="0.01" min="0" value="0.11"><span class="unit" id="coeff-unit"> mCi/kg</span></div>
       <div class="fb-eg-line"><span data-i18n="coeff.egpre">Example: 70 kg × </span><b id="fb-coeff">0.11</b><span> = </span><b id="fb-eg">7.70</b><span class="fb-eg-unit"> mCi</span></div>
     </div>
     <div class="setting setting-cov">
@@ -558,9 +559,9 @@ var LANG = 'en';
 var STR = {
 en: {
   'app.title':'Radiopharmaceutical Demand Estimator',
-  'set.title':'Global settings','set.isotope':'Nuclide','custom':'Custom',
+  'set.title':'Radiopharmaceutical','set.isotope':'Nuclide','custom':'Custom',
   'hl.prefix':'Half-life: ','hl.y':'y','hl.mo':'mo','hl.d':'d','hl.h':'h','hl.mi':'m','hl.s':'s',
-  'coeff.title':'Activity per patient','coeff.pre':'= body weight (kg) × ','coeff.unit':' mCi/kg',
+  'coeff.title':'Operational settings','coeff.pre':'Prescribed activity','coeff.unit':' mCi/kg',
   'coeff.egpre':'Example: 70 kg × ',
   'tab.A':'Strategy A · Precise','tab.A.sub':'Needs: injection time + weight per patient',
   'tab.B':'Strategy B · Mean activity','tab.B.sub':'Needs: injection time per patient',
@@ -641,15 +642,7 @@ function tv(k, map){
 
 var Y = 365.25*86400, D = 86400, H = 3600, MIN = 60;
 var ISOTOPES = [
-  ['C-11',   20.334*MIN],['N-13',    9.965*MIN],['O-15',  122.24],['F-18',  109.77*MIN],
-  ['Na-22',  2.6027*Y],['P-32',  14.268*D],['Sc-47',  3.3492*D],['Co-57', 271.79*D],
-  ['Co-60',  5.2714*Y],['Cu-64', 12.7001*H],['Ga-68',  67.71*MIN],['Ge-68', 270.82*D],
-  ['Rb-82',  1.2735*MIN],['Sr-89', 50.57*D],['Zr-89', 78.41*H],['Y-90',   2.6670*D],
-  ['Mo-99', 65.94*H],['Tc-99m', 6.0066*H],['In-111', 2.8047*D],['I-123', 13.22*H],
-  ['I-124',  4.18*D],['I-125', 59.388*D],['I-131',  8.0252*D],['Sm-153',46.285*H],
-  ['Tb-161', 6.89*D],['Ho-166',26.794*H],['Lu-177', 6.6446*D],['Re-186', 3.7186*D],
-  ['Re-188',17.004*H],['Tl-201', 3.0443*D],['At-211', 7.214*H],['Pb-212',10.64*H],
-  ['Bi-213', 45.59*MIN],['Ra-223',11.436*D],['Ac-225', 9.920*D],['Cs-137',30.05*Y]
+  ['F-18', 109.77*MIN], ['Ga-68', 67.71*MIN], ['Tc-99m', 6.0066*H]
 ];
 var HL_PARTS = [
   ['hl-y', 365.25*1440], ['hl-mo', 30.4375*1440], ['hl-d', 1440],
@@ -657,8 +650,7 @@ var HL_PARTS = [
 ];
 
 var ACT_UNITS = [
-  ['Bq',  1e-6, 0], ['kBq', 1e-3, 0], ['MBq', 1, 1], ['GBq', 1e3, 3],
-  ['TBq', 1e6, 4], ['μCi', 37, 1], ['mCi', 37, 2], ['Ci', 3.7e4, 3]
+  ['mCi', 37, 2], ['MBq', 1, 1]
 ];
 var ACT_UNIT = localStorage.getItem('fdg-unit') || 'mCi';
 if (!ACT_UNITS.some(function(u){ return u[0] === ACT_UNIT; })) ACT_UNIT = 'mCi';
@@ -940,7 +932,7 @@ function computeD(N, T, qbar){
 
 function initIsotopeSelect(){
   var sel = $('set-isotope');
-  var html = '<option value="__custom">' + t('custom') + '</option>';
+  var html = '';
   ISOTOPES.forEach(function(it){
     html += '<option value="'+it[0]+'"'+(it[0]==='F-18'?' selected':'')+'>'+it[0]+'</option>';
   });
